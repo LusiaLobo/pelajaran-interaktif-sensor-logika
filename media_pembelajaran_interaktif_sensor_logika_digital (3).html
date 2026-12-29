@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengenalan Dasar Sistem Komputer: Sensor & Logika Digital</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- FontAwesome CDN v6.4.0 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <!-- Google Fonts: Fredoka & Nunito -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <!-- Canvas Confetti CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            fredoka: ['Fredoka', 'sans-serif'],
+            nunito: ['Nunito', 'sans-serif']
+          },
+          colors: {
+            brandYellow: '#FFD166',
+            brandOrange: '#FF9F1C',
+            brandBlue: '#118AB2',
+            brandGreen: '#06D6A0',
+            brandRed: '#EF476F',
+            brandPurple: '#8338EC',
+            brandBg: '#F8F9FA'
+          },
+          borderRadius: {
+            '4xl': '2rem'
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background-color: #F0F4F8;
+    }
+    h1, h2, h3, h4, .font-heading {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Bouncy animations & transitions */
+    .btn-bounce {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+    .btn-bounce:hover {
+      transform: translateY(-4px) scale(1.02);
+    }
+    .btn-bounce:active {
+      transform: translateY(2px) scale(0.98);
+    }
+    .card-flip {
+      perspective: 1000px;
+    }
+    .card-flip-inner {
+      transition: transform 0.6s;
+      transform-style: preserve-3d;
+    }
+    .card-flip.flipped .card-flip-inner {
+      transform: rotateY(180deg);
+    }
+    .card-front, .card-back {
+      backface-visibility: hidden;
+    }
+    .card-back {
+      transform: rotateY(180deg);
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 10px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #E2E8F0;
+      border-radius: 10px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #FF9F1C;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col justify-between">
+
+  <!-- ==================== 1. HEADER & NAVIGASI ==================== -->
+  <header class="bg-white border-b-4 border-brandYellow sticky top-0 z-50 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
+      
+      <!-- Logo / Title Header -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="navigateTo('home')">
+        <div class="w-12 h-12 bg-brandYellow rounded-2xl flex items-center justify-center text-slate-900 font-bold text-2xl shadow-md border-2 border-slate-900">
+          <i class="fa-solid fa-microchip text-brandPurple"></i>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-bold text-slate-800 leading-tight">Pengenalan Dasar Sistem Komputer</h1>
+          <p class="text-xs font-semibold text-brandBlue">Kelas 5 SD • Matematika & Informatika Sederhana</p>
+        </div>
+      </div>
+
+      <!-- Action Controls -->
+      <div class="flex items-center space-x-2 md:space-x-4">
+        <!-- Home / Nav Button -->
+        <button onclick="navigateTo('home')" class="btn-bounce bg-amber-100 text-amber-800 hover:bg-amber-200 px-3 py-2 md:px-4 md:py-2 rounded-2xl font-bold border-2 border-amber-300 flex items-center space-x-2 text-sm md:text-base">
+          <i class="fa-solid fa-house"></i>
+          <span class="hidden md:inline">Menu Utama</span>
+        </button>
+
+        <!-- Audio Synthesizer Toggle -->
+        <button id="audioToggleBtn" onclick="toggleAudio()" class="btn-bounce bg-emerald-100 text-emerald-800 hover:bg-emerald-200 px-3 py-2 md:px-4 md:py-2 rounded-2xl font-bold border-2 border-emerald-300 flex items-center space-x-2 text-sm md:text-base">
+          <i id="audioIcon" class="fa-solid fa-volume-high"></i>
+          <span id="audioStatusText" class="hidden md:inline">SFX ON</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT SPA CONTAINER ==================== -->
+  <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- ------------------ 2. MENU UTAMA (HOME) ------------------ -->
+    <section id="sec-home" class="spa-section space-y-8">
+      
+      <!-- Hero Banner -->
+      <div class="bg-gradient-to-r from-cyan-500 to-blue-600 rounded-4xl p-6 md:p-10 text-white shadow-xl relative overflow-hidden border-4 border-slate-900">
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-6 items-center relative z-10">
+          <div class="md:col-span-7 space-y-4 text-center md:text-left">
+            <span class="bg-amber-400 text-slate-900 text-xs md:text-sm font-extrabold px-3 py-1 rounded-full uppercase tracking-wider border border-slate-900 inline-block">
+              Petualangan Digital Interaktif
+            </span>
+            <h2 class="text-3xl md:text-5xl font-extrabold leading-tight">
+              Sensor & Logika Digital
+            </h2>
+            <p class="text-cyan-100 text-base md:text-lg">
+              Halo Teman-teman Penjelajah! Mari kita pelajari bagaimana perangkat pintar melihat dan merasakannya dengan <strong>Sensor Proximity, LDR, Suhu, Sensor Tekan, Sensor Berat, & Sensor Sentuh</strong> serta berpikir menggunakan Logika Sebab-Akibat (If-Else)!
+            </p>
+            <div class="pt-2 flex flex-wrap gap-3 justify-center md:justify-start">
+              <button onclick="navigateTo('materi')" class="btn-bounce bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold px-6 py-3 rounded-2xl text-lg shadow-lg border-2 border-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-rocket"></i>
+                <span>Mulai Belajar</span>
+              </button>
+              <button onclick="navigateTo('simulasi')" class="btn-bounce bg-white hover:bg-slate-100 text-slate-900 font-extrabold px-6 py-3 rounded-2xl text-lg shadow-lg border-2 border-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-gamepad"></i>
+                <span>Coba Simulasi Interaktif</span>
+              </button>
+            </div>
+          </div>
+          <div class="md:col-span-5 flex justify-center">
+            <img src="https://i.ibb.co.com/hFJHmgp2/Desain-tanpa-judul-9.png" alt="Ilustrasi Belajar" class="w-64 md:w-80 rounded-3xl shadow-2xl border-4 border-white object-cover transform hover:scale-105 transition duration-300">
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Grid -->
+      <div>
+        <h3 class="text-2xl font-bold text-slate-800 mb-6 flex items-center space-x-2">
+          <i class="fa-solid fa-compass text-amber-500"></i>
+          <span>Pilih Menu Eksplorasi</span>
+        </h3>
+        
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+          
+          <!-- Card Tujuan -->
+          <div onclick="navigateTo('tujuan')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-pink-100 text-pink-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-bullseye"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Tujuan Belajar</h4>
+              <p class="text-sm text-slate-600">Capaian target pembelajaran dan petunjuk awal.</p>
+            </div>
+            <div class="mt-4 text-pink-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Pemantik -->
+          <div onclick="navigateTo('pemantik')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-lightbulb"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Tanya Pemantik</h4>
+              <p class="text-sm text-slate-600">Kartu tebakan seru untuk memancing rasa ingin tahu.</p>
+            </div>
+            <div class="mt-4 text-amber-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Materi -->
+          <div onclick="navigateTo('materi')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-blue-100 text-blue-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Materi Belajar</h4>
+              <p class="text-sm text-slate-600">Proximity, LDR, Suhu, Sensor Tekan, Berat, Sentuh & Logika If-Else.</p>
+            </div>
+            <div class="mt-4 text-blue-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Simulasi -->
+          <div onclick="navigateTo('simulasi')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-vial-virus"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Simulasi Virtual</h4>
+              <p class="text-sm text-slate-600">Uji coba eksperimen sensor (Jarak, Cahaya, Suhu, Tekan, Berat, & Sentuh).</p>
+            </div>
+            <div class="mt-4 text-emerald-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Kuis -->
+          <div onclick="navigateTo('kuis')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Kuis Evaluasi</h4>
+              <p class="text-sm text-slate-600">Kuis 3 Level (Mudah, Sedang, Sulit) berhadiah Sertifikat.</p>
+            </div>
+            <div class="mt-4 text-purple-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Mini Game -->
+          <div onclick="navigateTo('games')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-orange-100 text-orange-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-puzzle-piece"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Mini Game</h4>
+              <p class="text-sm text-slate-600">Permainan mencocokkan sensor & alur logika!</p>
+            </div>
+            <div class="mt-4 text-orange-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Kesimpulan -->
+          <div onclick="navigateTo('kesimpulan')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-indigo-100 text-indigo-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-list-check"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Kesimpulan</h4>
+              <p class="text-sm text-slate-600">Rangkuman poin-poin penting materi pembelajaran.</p>
+            </div>
+            <div class="mt-4 text-indigo-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+          <!-- Card Refleksi -->
+          <div onclick="navigateTo('refleksi')" class="btn-bounce bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md hover:shadow-xl cursor-pointer flex flex-col justify-between">
+            <div class="w-14 h-14 bg-teal-100 text-teal-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-4 border-2 border-slate-900">
+              <i class="fa-solid fa-comments"></i>
+            </div>
+            <div>
+              <h4 class="text-xl font-bold text-slate-800 mb-1">Papan Refleksi</h4>
+              <p class="text-sm text-slate-600">Ungkapkan perasaan dan pengalaman belajarmu di sini.</p>
+            </div>
+            <div class="mt-4 text-teal-600 font-bold text-sm flex items-center space-x-1">
+              <span>Buka Menu</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Petunjuk Penggunaan -->
+      <div class="bg-amber-50 rounded-3xl p-6 border-4 border-amber-300 flex items-start space-x-4">
+        <div class="text-amber-600 text-3xl">
+          <i class="fa-solid fa-circle-info"></i>
+        </div>
+        <div>
+          <h4 class="text-lg font-bold text-amber-900 mb-1">Petunjuk Penggunaan Multimedia:</h4>
+          <ol class="list-decimal list-inside text-sm text-amber-800 space-y-1">
+            <li>Gunakan tombol di atas atau kartu menu untuk berpindah halaman kapan saja.</li>
+            <li>Aktifkan fitur <strong>SFX ON</strong> di bagian atas untuk efek suara interaktif.</li>
+            <li>Coba eksperimen simulasi virtual (Proximity, LDR, Suhu, Tekan, Berat, dan Sentuh).</li>
+            <li>Kerjakan kuis dari level Mudah hingga Sulit untuk mengunduh Sertifikat Juara!</li>
+          </ol>
+        </div>
+      </div>
+
+    </section>
+
+
+    <!-- ------------------ 3. MENU TUJUAN PEMBELAJARAN ------------------ -->
+    <section id="sec-tujuan" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-pink-100 text-pink-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-bullseye"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Tujuan Pembelajaran</h2>
+            <p class="text-slate-600">Target kompetensi yang akan kita capai bersama!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          
+          <div class="bg-pink-50 p-6 rounded-3xl border-2 border-pink-200 flex flex-col justify-between">
+            <div>
+              <div class="bg-pink-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold mb-3">1</div>
+              <h3 class="text-lg font-bold text-pink-900 mb-2">Mengenal Ragam Jenis Sensor</h3>
+              <p class="text-sm text-slate-700">
+                Siswa dapat mengidentifikasi macam-macam sensor di sekitar (Proximity, LDR, Suhu, Sensor Tekan, Sensor Berat, & Sensor Sentuh) sebagai "indra" perangkat pintar.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-pink-200 text-xs font-semibold text-pink-700">
+              <i class="fa-solid fa-check-circle mr-1"></i> Sikap & Pengetahuan
+            </div>
+          </div>
+
+          <div class="bg-amber-50 p-6 rounded-3xl border-2 border-amber-200 flex flex-col justify-between">
+            <div>
+              <div class="bg-amber-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold mb-3">2</div>
+              <h3 class="text-lg font-bold text-amber-900 mb-2">Memahami Logika Sebab-Akibat</h3>
+              <p class="text-sm text-slate-700">
+                Melalui simulasi virtual interaktif, siswa dapat menganalisis konsep logika digital (Input Aksi -> Output Reaksi) pada berbagai peranti otomatis.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-amber-200 text-xs font-semibold text-amber-700">
+              <i class="fa-solid fa-check-circle mr-1"></i> Penalaran & Keterampilan
+            </div>
+          </div>
+
+          <div class="bg-purple-50 p-6 rounded-3xl border-2 border-purple-200 flex flex-col justify-between">
+            <div>
+              <div class="bg-purple-500 text-white w-8 h-8 rounded-full flex items-center justify-center font-bold mb-3">3</div>
+              <h3 class="text-lg font-bold text-purple-900 mb-2">Mengevaluasi & Mengaplikasikan</h3>
+              <p class="text-sm text-slate-700">
+                Melalui evaluasi kuis gamifikasi dan mini game, siswa mampu menjawab latihan soal cara kerja sensor dan logika digital secara tepat dan mandiri.
+              </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-purple-200 text-xs font-semibold text-purple-700">
+              <i class="fa-solid fa-check-circle mr-1"></i> Gamifikasi & Mandiri
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-8 bg-blue-50 p-6 rounded-2xl border-2 border-blue-200">
+          <h4 class="font-bold text-blue-900 mb-2 flex items-center space-x-2">
+            <i class="fa-solid fa-heart-pulse text-pink-500"></i>
+            <span>Manfaat Pembelajaran dalam Kehidupan Sehari-hari:</span>
+          </h4>
+          <p class="text-sm text-blue-800">
+            Kamu jadi tahu bagaimana AC otomatis menyesuaikan suhu dingin, kran air otomatis tahu tanganmu ada di bawahnya, hingga bagaimana timbangan digital atau tombol bel berbunyi saat ditekan!
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 4. MENU PERTANYAAN PEMANTIK ------------------ -->
+    <section id="sec-pemantik" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-lightbulb"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Pertanyaan Pemantik</h2>
+            <p class="text-slate-600">Klik kartu di bawah ini untuk membuka rahasianya!</p>
+          </div>
+        </div>
+
+        <p class="text-slate-700 text-sm md:text-base mb-6">
+          Mari kita renungkan empat fenomena nyata di sekitar kita. Klik atau sentuh kartu untuk melihat jawabannya!
+        </p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          <!-- Flip Card 1 -->
+          <div class="card-flip h-80 cursor-pointer" onclick="flipCard(this)">
+            <div class="card-flip-inner relative w-full h-full rounded-3xl border-4 border-slate-900 shadow-lg">
+              
+              <!-- Front -->
+              <div class="card-front absolute inset-0 bg-gradient-to-br from-amber-300 to-orange-400 p-6 rounded-2xl flex flex-col justify-between text-slate-900">
+                <div>
+                  <span class="bg-white text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full border border-slate-900">Tebakan #1</span>
+                  <h3 class="text-xl md:text-2xl font-bold mt-4">Tombol Lift & Bel Pintu</h3>
+                  <p class="mt-2 text-sm md:text-base">
+                    Mengapa tombol lift atau bel rumah langsung merespons dan menyala saat kamu menekannya menggunakan jari?
+                  </p>
+                </div>
+                <div class="text-center font-bold text-sm bg-white/40 py-2 rounded-xl border border-slate-900/20">
+                  <i class="fa-solid fa-hand-pointer mr-1"></i> Klik untuk Menyingkap Rahasia!
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div class="card-back absolute inset-0 bg-slate-900 p-6 rounded-2xl flex flex-col justify-between text-white border-2 border-amber-400">
+                <div>
+                  <span class="bg-amber-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">Jawaban Rahasia</span>
+                  <h3 class="text-xl font-bold text-amber-300 mt-4">Ada Sensor Tekan (Push Button)!</h3>
+                  <p class="mt-2 text-sm text-slate-200">
+                    Tombol ini menggunakan <strong>Sensor Tekan (Push Button / Tactile Switch)</strong>. Sakelar mekanis ini mendeteksi dorongan fisik jari untuk menyambungkan arus listrik!
+                  </p>
+                </div>
+                <div class="text-xs text-amber-300 italic">
+                  *Aksi (Tombol Ditekan) $\rightarrow$ Reaksi (Lift Bergerak / Bel Berbunyi)
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Flip Card 2 -->
+          <div class="card-flip h-80 cursor-pointer" onclick="flipCard(this)">
+            <div class="card-flip-inner relative w-full h-full rounded-3xl border-4 border-slate-900 shadow-lg">
+              
+              <!-- Front -->
+              <div class="card-front absolute inset-0 bg-gradient-to-br from-cyan-400 to-blue-500 p-6 rounded-2xl flex flex-col justify-between text-white">
+                <div>
+                  <span class="bg-white text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full border border-slate-900">Tebakan #2</span>
+                  <h3 class="text-xl md:text-2xl font-bold mt-4">Timbangan Buah Supermarket</h3>
+                  <p class="mt-2 text-sm md:text-base">
+                    Saat kamu meletakkan sekeranjang buah di atas meja timbangan digital, layarnya langsung menampilkan angka beratnya. Sensor apa yang bekerja?
+                  </p>
+                </div>
+                <div class="text-center font-bold text-sm bg-black/20 py-2 rounded-xl border border-white/20">
+                  <i class="fa-solid fa-hand-pointer mr-1"></i> Klik untuk Menyingkap Rahasia!
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div class="card-back absolute inset-0 bg-slate-900 p-6 rounded-2xl flex flex-col justify-between text-white border-2 border-cyan-400">
+                <div>
+                  <span class="bg-cyan-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">Jawaban Rahasia</span>
+                  <h3 class="text-xl font-bold text-cyan-300 mt-4">Ada Sensor Berat (Load Cell)!</h3>
+                  <p class="mt-2 text-sm text-slate-200">
+                    Timbangan dilengkapi <strong>Sensor Berat (Load Cell)</strong> yang mendeteksi seberapa berat beban atau desakan benda di atasnya, lalu mengubahnya menjadi angka di layar.
+                  </p>
+                </div>
+                <div class="text-xs text-cyan-300 italic">
+                  *Aksi (Beban Ditaruh) $\rightarrow$ Reaksi (Muncul Angka Berat)
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Flip Card 3 -->
+          <div class="card-flip h-80 cursor-pointer" onclick="flipCard(this)">
+            <div class="card-flip-inner relative w-full h-full rounded-3xl border-4 border-slate-900 shadow-lg">
+              
+              <!-- Front -->
+              <div class="card-front absolute inset-0 bg-gradient-to-br from-emerald-400 to-teal-500 p-6 rounded-2xl flex flex-col justify-between text-white">
+                <div>
+                  <span class="bg-white text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full border border-slate-900">Tebakan #3</span>
+                  <h3 class="text-xl md:text-2xl font-bold mt-4">Layar Touchscreen Smartphone</h3>
+                  <p class="mt-2 text-sm md:text-base">
+                    Mengapa layar HP-mu bisa merespons usapan halus jarimu tanpa harus ditekan keras-keras?
+                  </p>
+                </div>
+                <div class="text-center font-bold text-sm bg-black/20 py-2 rounded-xl border border-white/20">
+                  <i class="fa-solid fa-hand-pointer mr-1"></i> Klik untuk Menyingkap Rahasia!
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div class="card-back absolute inset-0 bg-slate-900 p-6 rounded-2xl flex flex-col justify-between text-white border-2 border-emerald-400">
+                <div>
+                  <span class="bg-emerald-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">Jawaban Rahasia</span>
+                  <h3 class="text-xl font-bold text-emerald-300 mt-4">Ada Sensor Sentuh (Touch Sensor)!</h3>
+                  <p class="mt-2 text-sm text-slate-200">
+                    Layar HP menggunakan <strong>Sensor Sentuh Kapasitif</strong>. Sensor ini peka terhadap aliran listrik alami pada kulit jarimu meski hanya disentuh sangat ringan!
+                  </p>
+                </div>
+                <div class="text-xs text-emerald-300 italic">
+                  *Aksi (Kulit Jari Menyentuh) $\rightarrow$ Reaksi (Aplikasi Terbuka)
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <!-- Flip Card 4 -->
+          <div class="card-flip h-80 cursor-pointer" onclick="flipCard(this)">
+            <div class="card-flip-inner relative w-full h-full rounded-3xl border-4 border-slate-900 shadow-lg">
+              
+              <!-- Front -->
+              <div class="card-front absolute inset-0 bg-gradient-to-br from-purple-400 to-indigo-500 p-6 rounded-2xl flex flex-col justify-between text-white">
+                <div>
+                  <span class="bg-white text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full border border-slate-900">Tebakan #4</span>
+                  <h3 class="text-xl md:text-2xl font-bold mt-4">Lampu Jalan & AC Otomatis</h3>
+                  <p class="mt-2 text-sm md:text-base">
+                    Bagaimana lampu jalan menyala sendiri saat malam, atau AC ruangan menyala saat hawa kepanasan?
+                  </p>
+                </div>
+                <div class="text-center font-bold text-sm bg-black/20 py-2 rounded-xl border border-white/20">
+                  <i class="fa-solid fa-hand-pointer mr-1"></i> Klik untuk Menyingkap Rahasia!
+                </div>
+              </div>
+
+              <!-- Back -->
+              <div class="card-back absolute inset-0 bg-slate-900 p-6 rounded-2xl flex flex-col justify-between text-white border-2 border-purple-400">
+                <div>
+                  <span class="bg-purple-400 text-slate-900 text-xs font-extrabold px-3 py-1 rounded-full">Jawaban Rahasia</span>
+                  <h3 class="text-xl font-bold text-purple-300 mt-4">Sensor LDR & Sensor Suhu!</h3>
+                  <p class="mt-2 text-sm text-slate-200">
+                    Lampu jalan menggunakan <strong>Sensor Cahaya (LDR)</strong>, sedangkan AC menggunakan <strong>Sensor Suhu (Thermistor)</strong> untuk mengukur derajat panas lingkungan secara otomatis!
+                  </p>
+                </div>
+                <div class="text-xs text-purple-300 italic">
+                  *Kondisi (Gelap / Panas) $\rightarrow$ Reaksi (Lampu / AC Menyala)
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 5. MENU MATERI BELAJAR (SUB-TAB) ------------------ -->
+    <section id="sec-materi" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-blue-100 text-blue-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Materi Belajar Interaktif</h2>
+            <p class="text-slate-600">Pelajari 4 jenis sensor utama dan logika digital tahap demi tahap.</p>
+          </div>
+        </div>
+
+        <!-- Sub Tabs Navigation -->
+        <div class="flex flex-wrap gap-2 border-b-4 border-slate-200 pb-3">
+          <button onclick="switchMateriTab('tab-sensor')" id="btn-tab-sensor" class="materi-tab-btn btn-bounce bg-blue-600 text-white px-5 py-2.5 rounded-2xl font-bold border-2 border-slate-900 text-sm md:text-base">
+            <i class="fa-solid fa-eye mr-2"></i>1. Macam-Macam Sensor (4 Indra Utama)
+          </button>
+          <button onclick="switchMateriTab('tab-suhu')" id="btn-tab-suhu" class="materi-tab-btn btn-bounce bg-slate-100 text-slate-700 hover:bg-slate-200 px-5 py-2.5 rounded-2xl font-bold border-2 border-slate-300 text-sm md:text-base">
+            <i class="fa-solid fa-temperature-high mr-2"></i>2. 🌡️ Sensor Suhu
+          </button>
+          <button onclick="switchMateriTab('tab-mekanis')" id="btn-tab-mekanis" class="materi-tab-btn btn-bounce bg-slate-100 text-slate-700 hover:bg-slate-200 px-5 py-2.5 rounded-2xl font-bold border-2 border-slate-300 text-sm md:text-base">
+            <i class="fa-solid fa-gear mr-2"></i>3. ⚙️ Sensor Mekanis (3 Jenis)
+          </button>
+          <button onclick="switchMateriTab('tab-logika')" id="btn-tab-logika" class="materi-tab-btn btn-bounce bg-slate-100 text-slate-700 hover:bg-slate-200 px-5 py-2.5 rounded-2xl font-bold border-2 border-slate-300 text-sm md:text-base">
+            <i class="fa-solid fa-diagram-project mr-2"></i>4. Logika Digital (If-Else)
+          </button>
+        </div>
+
+        <!-- TAB CONTENT 1: SENSOR -->
+        <div id="tab-sensor" class="materi-tab-content pt-6 space-y-6">
+          <div class="bg-sky-50 rounded-3xl p-6 border-2 border-sky-200">
+            <h3 class="text-xl font-bold text-sky-900 mb-2">Apa itu Sensor?</h3>
+            <p class="text-slate-700 leading-relaxed text-sm md:text-base">
+              Manusia memiliki indra seperti mata (melihat), kulit (merasakan panas/sentuhan/tekanan), dan telinga. Perangkat pintar juga punya "indra" yang disebut <strong>Sensor</strong>! Mari kita pelajari 6 sensor penting di kehidupan sehari-hari:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            
+            <!-- Sensor Proximity -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border border-slate-900">
+                  <i class="fa-solid fa-ruler-horizontal"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-2">1. Sensor Jarak (Proximity)</h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                  Sensor ini digunakan untuk mengukur jarak benda atau mendeteksi keberadaan objek tanpa harus menyentuh secara fisik.
+                </p>
+                <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 text-xs text-amber-900">
+                  <strong>Contoh:</strong> Kran air otomatis, Sensor parkir mobil.
+                </div>
+              </div>
+            </div>
+
+            <!-- Sensor LDR -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 bg-yellow-100 text-yellow-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border border-slate-900">
+                  <i class="fa-solid fa-sun"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-2">2. Sensor Cahaya (LDR)</h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                  <strong>LDR (Light Dependent Resistor)</strong> mendeteksi seberapa terang atau gelap kondisi cahaya di sekitarnya.
+                </p>
+                <div class="bg-yellow-50 p-3 rounded-xl border border-yellow-200 text-xs text-yellow-900">
+                  <strong>Contoh:</strong> Lampu jalan otomatis, Kecerahan layar HP.
+                </div>
+              </div>
+            </div>
+
+            <!-- Sensor Suhu -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 bg-rose-100 text-rose-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border border-slate-900">
+                  <i class="fa-solid fa-temperature-high"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-2">3. Sensor Suhu (Thermal)</h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                  Sensor suhu mengukur derajat panas atau dingin suatu benda/ruangan seperti termometer.
+                </p>
+                <div class="bg-rose-50 p-3 rounded-xl border border-rose-200 text-xs text-rose-900">
+                  <strong>Contoh:</strong> Thermometer digital, Pengatur pendingin AC, Rice Cooker.
+                </div>
+              </div>
+            </div>
+
+            <!-- Sensor Tekan -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 bg-purple-100 text-purple-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border border-slate-900">
+                  <i class="fa-solid fa-toggle-on"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-2">4. Sensor Tekan (Push Button)</h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                  <strong>Push Button / Tactile Switch</strong> adalah tombol sakelar mekanis yang mendeteksi dorongan fisik saat ditekan oleh jari.
+                </p>
+                <div class="bg-purple-50 p-3 rounded-xl border border-purple-200 text-xs text-purple-900">
+                  <strong>Contoh:</strong> Tombol lift, Tombol bel pintu rumah, Tombol power mainan robot.
+                </div>
+              </div>
+            </div>
+
+            <!-- Sensor Berat -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 bg-cyan-100 text-cyan-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border border-slate-900">
+                  <i class="fa-solid fa-weight-scale"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-2">5. Sensor Berat (Load Cell)</h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                  <strong>Load Cell / Weight Sensor</strong> mendeteksi beban, tarikan, atau berat suatu benda yang diletakkan di atasnya.
+                </p>
+                <div class="bg-cyan-50 p-3 rounded-xl border border-cyan-200 text-xs text-cyan-900">
+                  <strong>Contoh:</strong> Timbangan badan digital, Timbangan buah supermarket.
+                </div>
+              </div>
+            </div>
+
+            <!-- Sensor Sentuh -->
+            <div class="bg-white rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border border-slate-900">
+                  <i class="fa-solid fa-hand-pointer"></i>
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-2">6. Sensor Sentuh (Touch Sensor)</h4>
+                <p class="text-slate-600 text-xs leading-relaxed mb-4">
+                  <strong>Capacitive Touch Sensor</strong> merespons sentuhan kulit jari secara halus tanpa harus menekan tombol terlalu dalam.
+                </p>
+                <div class="bg-emerald-50 p-3 rounded-xl border border-emerald-200 text-xs text-emerald-900">
+                  <strong>Contoh:</strong> Layar sentuh (touchscreen) HP, Tombol lampu meja modern.
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 2: SENSOR SUHU DETAIL -->
+        <div id="tab-suhu" class="materi-tab-content pt-6 space-y-6 hidden">
+          <div class="bg-gradient-to-r from-rose-500 to-orange-500 text-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-xl space-y-4">
+            <div class="flex items-center space-x-4">
+              <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl font-extrabold border-2 border-white">
+                🌡️
+              </div>
+              <div>
+                <h3 class="text-2xl md:text-3xl font-bold">Sensor Suhu (Perasa Panas dan Dingin)</h3>
+                <p class="text-rose-100 text-sm">Alat pintar pendeteksi perubahan derajat suhu lingkungan.</p>
+              </div>
+            </div>
+
+            <p class="text-sm md:text-base leading-relaxed bg-white/10 p-4 rounded-2xl border border-white/20">
+              <strong>Apa itu Sensor Suhu?</strong><br>
+              Sensor suhu adalah alat pintar yang bertugas mendeteksi perubahan suhu di sekitarnya, apakah itu terasa panas atau dingin. Sensor ini bekerja seperti termometer digital yang ada di dalam perangkat elektronik.
+            </p>
+          </div>
+
+          <!-- Examples Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-rose-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-3">
+              <div class="w-12 h-12 bg-rose-500 text-white rounded-2xl flex items-center justify-center text-2xl font-bold border-2 border-slate-900">
+                <i class="fa-solid fa-snowflake"></i>
+              </div>
+              <h4 class="text-lg font-bold text-slate-800">1. AC (Air Conditioner) / Pendingin Ruangan</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Saat cuaca di luar sangat panas, sensor suhu di dalam AC akan mendeteksi panas tersebut lalu otomatis mendinginkan ruangan agar terasa sejuk.
+              </p>
+            </div>
+
+            <div class="bg-amber-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-3">
+              <div class="w-12 h-12 bg-amber-500 text-white rounded-2xl flex items-center justify-center text-2xl font-bold border-2 border-slate-900">
+                <i class="fa-solid fa-bowl-rice"></i>
+              </div>
+              <h4 class="text-lg font-bold text-slate-800">2. Rice Cooker (Penanak Nasi)</h4>
+              <p class="text-xs text-slate-600 leading-relaxed">
+                Sensor suhu di dalamnya tahu persis kapan nasi sudah matang dan panasnya sudah pas, sehingga mesinnya otomatis berhenti memasak dan beralih ke mode menghangatkan.
+              </p>
+            </div>
+          </div>
+
+          <!-- Logic Highlight Box -->
+          <div class="bg-slate-900 text-white p-6 rounded-3xl border-4 border-rose-400 space-y-2 font-mono">
+            <span class="text-amber-400 font-bold">// Alur Logika (If-Else) Sensor Suhu:</span>
+            <div class="text-sm bg-slate-800 p-4 rounded-2xl border border-slate-700 space-y-1">
+              <span class="text-pink-400 font-bold">IF</span> (Suhu Ruangan Terdeteksi Panas &gt; 30°C)<br>
+              <span class="text-emerald-400 font-bold">THEN</span> Kipas Angin / AC Menyala Otomatis!<br>
+              <span class="text-amber-400 font-bold">ELSE</span> Kipas / AC Mati / Diam
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 3: SENSOR MEKANIS DETAIL -->
+        <div id="tab-mekanis" class="materi-tab-content pt-6 space-y-6 hidden">
+          <div class="bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-xl space-y-4">
+            <div class="flex items-center space-x-4">
+              <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center text-3xl font-extrabold border-2 border-white">
+                ⚙️
+              </div>
+              <div>
+                <h3 class="text-2xl md:text-3xl font-bold">Sensor Mekanis (Tekan, Berat, dan Sentuh)</h3>
+                <p class="text-purple-100 text-sm">Sensor peka terhadap dorongan fisik, desakan beban, dan sentuhan jari.</p>
+              </div>
+            </div>
+
+            <p class="text-sm md:text-base leading-relaxed bg-white/10 p-4 rounded-2xl border border-white/20">
+              Sensor mekanis adalah jenis sensor yang bereaksi karena adanya sentuhan fisik, tekanan dari benda, atau beban berat dari luar. Sensor ini dibagi menjadi tiga jenis yang sering kita jumpai:
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            
+            <!-- A. Sensor Tekan -->
+            <div class="bg-purple-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between space-y-4">
+              <div>
+                <div class="w-12 h-12 bg-purple-600 text-white rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border-2 border-slate-900">
+                  🔘
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-1">A. Sensor Tekan (Push Button / Tactile Switch)</h4>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  <strong>Maksudnya:</strong> Sensor atau tombol sakelar yang akan aktif ketika ditekan menggunakan jari.
+                </p>
+                <div class="bg-white p-3 rounded-xl border border-purple-200 text-xs text-slate-700 space-y-1">
+                  <strong>Contoh:</strong> Tombol pada lift gedung bertingkat, tombol bel pintu rumah, atau tombol power pada mainan robotmu. Saat kamu menekan tombolnya, rangkaian listrik akan tersambung.
+                </div>
+              </div>
+            </div>
+
+            <!-- B. Sensor Berat -->
+            <div class="bg-cyan-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between space-y-4">
+              <div>
+                <div class="w-12 h-12 bg-cyan-600 text-white rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border-2 border-slate-900">
+                  ⚖️
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-1">B. Sensor Berat (Load Cell)</h4>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  <strong>Maksudnya:</strong> Sensor khusus yang bisa merasakan berat atau beban suatu benda di atasnya.
+                </p>
+                <div class="bg-white p-3 rounded-xl border border-cyan-200 text-xs text-slate-700 space-y-1">
+                  <strong>Contoh:</strong> Timbangan badan digital di rumah atau timbangan buah digital di supermarket. Saat kamu berdiri di atas timbangan, sensor ini menghitung berat badanmu dan menampilkannya di layar angka.
+                </div>
+              </div>
+              <div class="bg-slate-900 text-white p-3 rounded-xl border border-cyan-400 text-[11px] font-mono">
+                <span class="text-pink-400 font-bold">IF</span> (Beban Buah == 1 kg)<br>
+                <span class="text-emerald-400 font-bold">THEN</span> Layar Menampilkan Harga Total
+              </div>
+            </div>
+
+            <!-- C. Sensor Sentuh -->
+            <div class="bg-emerald-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md flex flex-col justify-between space-y-4">
+              <div>
+                <div class="w-12 h-12 bg-emerald-600 text-white rounded-2xl flex items-center justify-center text-2xl font-bold mb-3 border-2 border-slate-900">
+                  👆
+                </div>
+                <h4 class="text-lg font-bold text-slate-800 mb-1">C. Sensor Sentuh (Touch Sensor)</h4>
+                <p class="text-xs text-slate-600 leading-relaxed mb-3">
+                  <strong>Maksudnya:</strong> Sensor yang sangat peka terhadap sentuhan kulit manusia (bahkan tanpa harus ditekan terlalu dalam).
+                </p>
+                <div class="bg-white p-3 rounded-xl border border-emerald-200 text-xs text-slate-700 space-y-1">
+                  <strong>Contoh:</strong> Layar smartphone atau tablet yang kamu sentuh saat bermain game, serta lampu meja pintar yang menyala hanya dengan menyentuh bagian dasarnya.
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- TAB CONTENT 4: LOGIKA DIGITAL -->
+        <div id="tab-logika" class="materi-tab-content pt-6 space-y-6 hidden">
+          <div class="bg-purple-50 rounded-3xl p-6 border-2 border-purple-200">
+            <h3 class="text-xl font-bold text-purple-900 mb-2">Konsep Logika Digital & Sebab-Akibat</h3>
+            <p class="text-slate-700 leading-relaxed text-sm md:text-base">
+              Komputer membuat keputusan berdasarkan aturan sederhana yaitu <strong>Hubungan Sebab-Akibat (Cause and Effect)</strong> atau aturan <strong>IF - THEN - ELSE</strong> (JIKA - MAKA - JIKA TIDAK).
+            </p>
+          </div>
+
+          <!-- Formula Box -->
+          <div class="bg-slate-900 text-white rounded-3xl p-6 border-4 border-amber-400 shadow-xl space-y-4">
+            <h4 class="text-lg font-bold text-amber-400 uppercase tracking-wide">Rumus Logika Sederhana Berbagai Sensor:</h4>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 font-mono text-xs">
+              <div class="p-3 bg-slate-800 rounded-xl border border-slate-700">
+                <span class="text-amber-400 font-bold">// Sensor Proximity</span><br>
+                <span class="text-pink-400 font-bold">IF</span> (Tangan Mendekat) <br>
+                <span class="text-emerald-400 font-bold">THEN</span> Air Mengalir <br>
+                <span class="text-amber-400 font-bold">ELSE</span> Air Mati
+              </div>
+
+              <div class="p-3 bg-slate-800 rounded-xl border border-slate-700">
+                <span class="text-amber-400 font-bold">// Sensor LDR</span><br>
+                <span class="text-pink-400 font-bold">IF</span> (Kondisi Gelap) <br>
+                <span class="text-emerald-400 font-bold">THEN</span> Lampu Menyala <br>
+                <span class="text-amber-400 font-bold">ELSE</span> Lampu Mati
+              </div>
+
+              <div class="p-3 bg-slate-800 rounded-xl border border-slate-700">
+                <span class="text-amber-400 font-bold">// Sensor Suhu</span><br>
+                <span class="text-pink-400 font-bold">IF</span> (Suhu &gt; 30°C) <br>
+                <span class="text-emerald-400 font-bold">THEN</span> Kipas AC Menyala <br>
+                <span class="text-amber-400 font-bold">ELSE</span> Kipas AC Mati
+              </div>
+
+              <div class="p-3 bg-slate-800 rounded-xl border border-slate-700">
+                <span class="text-amber-400 font-bold">// Sensor Tekan</span><br>
+                <span class="text-pink-400 font-bold">IF</span> (Tombol Ditekan) <br>
+                <span class="text-emerald-400 font-bold">THEN</span> Bel Berbunyi <br>
+                <span class="text-amber-400 font-bold">ELSE</span> Bel Diam
+              </div>
+
+              <div class="p-3 bg-slate-800 rounded-xl border border-slate-700">
+                <span class="text-amber-400 font-bold">// Sensor Berat</span><br>
+                <span class="text-pink-400 font-bold">IF</span> (Beban Diletakkan) <br>
+                <span class="text-emerald-400 font-bold">THEN</span> Hitung Berat <br>
+                <span class="text-amber-400 font-bold">ELSE</span> Layar 0 kg
+              </div>
+
+              <div class="p-3 bg-slate-800 rounded-xl border border-slate-700">
+                <span class="text-amber-400 font-bold">// Sensor Sentuh</span><br>
+                <span class="text-pink-400 font-bold">IF</span> (Sentuhan Jari) <br>
+                <span class="text-emerald-400 font-bold">THEN</span> Buka Aplikasi HP <br>
+                <span class="text-amber-400 font-bold">ELSE</span> Layar Diam
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 6. MENU SIMULASI VIRTUAL ------------------ -->
+    <section id="sec-simulasi" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-emerald-100 text-emerald-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-vial-virus"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Simulasi Virtual Interaktif (6 Eksperimen)</h2>
+            <p class="text-slate-600">Geser slider dan tekan tombol kontrol untuk menguji logika berbagai sensor!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+          
+          <!-- SIMULASI 1: SENSOR PROXIMITY -->
+          <div class="bg-cyan-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-cyan-200 pb-3">
+              <h3 class="text-lg font-bold text-slate-800">Simulasi #1: Kran Air Otomatis</h3>
+              <span class="bg-cyan-200 text-cyan-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">Sensor Proximity</span>
+            </div>
+
+            <!-- Visual Canvas -->
+            <div id="sim1-canvas" class="bg-white rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden">
+              <div class="flex flex-col items-center">
+                <div class="w-16 h-8 bg-slate-800 rounded-b-xl flex items-center justify-center text-amber-400 text-xs font-bold border-t-0 border-2 border-slate-900 shadow">
+                  <i class="fa-solid fa-eye"></i> SENSOR
+                </div>
+                <div id="sim1-beam" class="w-12 h-20 bg-amber-200/30 border-x border-dashed border-amber-400 transition-all duration-300"></div>
+              </div>
+
+              <div id="sim1-hand" class="absolute transition-all duration-300 text-4xl" style="top: 140px;">✋</div>
+
+              <div class="flex flex-col items-center w-full">
+                <div id="sim1-water" class="w-4 bg-blue-500 rounded-full h-0 transition-all duration-300"></div>
+                <div class="w-32 h-6 bg-slate-300 rounded-t-xl border-2 border-slate-900 flex items-center justify-center text-xs text-slate-700 font-bold">Wastafel</div>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-700">Jarak Tangan ke Sensor: <span id="sim1-dist-text" class="text-blue-600 font-extrabold">20 cm</span></label>
+              <input type="range" id="sim1-slider" min="0" max="30" value="20" oninput="updateSimulasi1()" class="w-full accent-cyan-600 cursor-pointer h-3 bg-cyan-200 rounded-lg">
+            </div>
+
+            <!-- Logic Display -->
+            <div class="bg-white p-3 rounded-xl border border-slate-900 text-xs space-y-1 font-mono">
+              <div><strong class="text-slate-500">Kondisi IF:</strong> Jarak &le; 10 cm</div>
+              <div><strong class="text-slate-500">Status Output:</strong> <span id="sim1-status" class="text-red-500 font-bold">Air MATI (False)</span></div>
+            </div>
+          </div>
+
+          <!-- SIMULASI 2: SENSOR CAHAYA (LDR - LAMPU JALAN) -->
+          <div class="bg-amber-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-amber-200 pb-3">
+              <h3 class="text-lg font-bold text-slate-800">Simulasi #2: Lampu Jalan Otomatis</h3>
+              <span class="bg-amber-200 text-amber-900 text-xs font-extrabold px-2.5 py-1 rounded-lg">Sensor Cahaya (LDR)</span>
+            </div>
+
+            <!-- Visual Canvas -->
+            <div id="simLdrBg" class="bg-sky-400 rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden transition-colors duration-500">
+              <!-- Sky State Icon & LDR Sensor Module -->
+              <div class="flex items-center justify-between w-full z-10">
+                <span id="simLdrSkyIcon" class="text-3xl text-yellow-300"><i class="fa-solid fa-sun"></i></span>
+                <div class="w-12 h-7 bg-slate-800 rounded-b-lg border-2 border-amber-400 flex items-center justify-center text-amber-300 text-[10px] font-bold shadow">
+                  <i class="fa-solid fa-eye mr-1"></i> LDR
+                </div>
+              </div>
+
+              <!-- Street Lamp Visual -->
+              <div class="flex flex-col items-center relative z-10 -mt-2">
+                <!-- Street Lamp Head -->
+                <div id="simLdrLightBulb" class="w-16 h-10 bg-slate-400 rounded-t-full border-2 border-slate-900 shadow-inner flex items-center justify-center text-xl text-slate-600 transition-all duration-300 relative">
+                  <i class="fa-solid fa-lightbulb"></i>
+                </div>
+                <!-- Lamp Glow Effect -->
+                <div id="simLdrGlow" class="hidden absolute top-6 w-32 h-32 bg-yellow-300/40 rounded-full blur-lg -z-10 pointer-events-none"></div>
+                <!-- Street Lamp Pole -->
+                <div class="w-3 h-24 bg-slate-700 border-x-2 border-slate-900"></div>
+                <!-- Lamp Base -->
+                <div class="w-16 h-4 bg-slate-800 rounded-t-md border-2 border-slate-900"></div>
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-700">Kecerahan Cahaya Lingkungan: <span id="simLdrText" class="text-amber-600 font-extrabold">80% (Terang Siang)</span></label>
+              <input type="range" id="simLdrSlider" min="0" max="100" value="80" oninput="updateSimulasiLdr()" class="w-full accent-amber-500 cursor-pointer h-3 bg-amber-200 rounded-lg">
+            </div>
+
+            <!-- Logic Display -->
+            <div class="bg-white p-3 rounded-xl border border-slate-900 text-xs space-y-1 font-mono">
+              <div><strong class="text-slate-500">Kondisi IF:</strong> Kecerahan &lt; 40%</div>
+              <div><strong class="text-slate-500">Status Output:</strong> <span id="simLdrStatus" class="text-red-500 font-bold">Lampu Jalan MATI (False)</span></div>
+            </div>
+          </div>
+
+          <!-- SIMULASI 3: SENSOR SUHU (AC / KIPAS ANGINT OTOMATIS) -->
+          <div class="bg-rose-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-rose-200 pb-3">
+              <h3 class="text-lg font-bold text-slate-800">Simulasi #3: AC & Kipas Otomatis</h3>
+              <span class="bg-rose-200 text-rose-900 text-xs font-extrabold px-2.5 py-1 rounded-lg">Sensor Suhu (Thermal)</span>
+            </div>
+
+            <!-- Visual Canvas -->
+            <div class="bg-white rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden">
+              <!-- Digital Thermometer Display -->
+              <div class="flex items-center space-x-3 bg-slate-900 border-2 border-rose-400 rounded-xl px-5 py-2 shadow">
+                <i class="fa-solid fa-temperature-three-quarters text-rose-400 text-2xl"></i>
+                <div>
+                  <span class="text-[10px] text-slate-400 block font-mono">SUHU RUANGAN</span>
+                  <span id="simTempDisplay" class="text-2xl font-extrabold text-rose-400 font-mono">25 °C</span>
+                </div>
+              </div>
+
+              <!-- AC Fan Visual -->
+              <div id="simFanIcon" class="text-5xl text-slate-300 transition-all duration-300">
+                <i class="fa-solid fa-fan"></i>
+              </div>
+
+              <div id="simTempMsg" class="text-xs font-bold text-slate-500">
+                Ruangan Sejuk (Mati)
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-700">Atur Suhu Ruangan: <span id="simTempText" class="text-rose-600 font-extrabold">25 °C</span></label>
+              <input type="range" id="simTempSlider" min="15" max="45" value="25" oninput="updateSimulasiSuhu()" class="w-full accent-rose-600 cursor-pointer h-3 bg-rose-200 rounded-lg">
+            </div>
+
+            <!-- Logic Display -->
+            <div class="bg-white p-3 rounded-xl border border-slate-900 text-xs space-y-1 font-mono">
+              <div><strong class="text-slate-500">Kondisi IF:</strong> Suhu &gt; 30 °C</div>
+              <div><strong class="text-slate-500">Status Output:</strong> <span id="simTempStatus" class="text-red-500 font-bold">Kipas AC MATI (False)</span></div>
+            </div>
+          </div>
+
+          <!-- SIMULASI 4: SENSOR BERAT (TIMBANGAN DIGITAL) -->
+          <div class="bg-purple-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-purple-200 pb-3">
+              <h3 class="text-lg font-bold text-slate-800">Simulasi #4: Timbangan Buah Digital</h3>
+              <span class="bg-purple-200 text-purple-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">Sensor Berat (Load Cell)</span>
+            </div>
+
+            <!-- Visual Canvas -->
+            <div class="bg-white rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden">
+              <!-- Digital Screen Display -->
+              <div class="bg-slate-900 border-2 border-amber-400 rounded-xl px-6 py-2 text-center shadow">
+                <span class="text-xs text-slate-400 block font-mono">BERAT BEBAN</span>
+                <span id="simWeightDisplay" class="text-3xl font-extrabold text-amber-400 font-mono">0.0 kg</span>
+              </div>
+
+              <!-- Fruit visual scale -->
+              <div id="simFruitBox" class="text-5xl transition-all duration-300 transform scale-75 opacity-30">
+                🍎🍊🍌
+              </div>
+
+              <!-- Scale Plate -->
+              <div class="w-48 h-6 bg-slate-700 rounded-t-2xl border-4 border-slate-900 flex items-center justify-center text-xs text-white font-bold shadow">
+                Piringan Timbangan
+              </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="space-y-2">
+              <label class="block text-sm font-bold text-slate-700">Jumlah Beban Buah: <span id="simWeightText" class="text-purple-600 font-extrabold">0 Buah (0 kg)</span></label>
+              <input type="range" id="simWeightSlider" min="0" max="5" value="0" oninput="updateSimulasiBerat()" class="w-full accent-purple-600 cursor-pointer h-3 bg-purple-200 rounded-lg">
+            </div>
+
+            <!-- Logic Display -->
+            <div class="bg-white p-3 rounded-xl border border-slate-900 text-xs space-y-1 font-mono">
+              <div><strong class="text-slate-500">Kondisi IF:</strong> Beban Buah > 0 kg</div>
+              <div><strong class="text-slate-500">Status Output:</strong> <span id="simWeightStatus" class="text-red-500 font-bold">Kosong (False)</span></div>
+            </div>
+          </div>
+
+          <!-- SIMULASI 5: SENSOR TEKAN (BEL RUMAH) -->
+          <div class="bg-emerald-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-emerald-200 pb-3">
+              <h3 class="text-lg font-bold text-slate-800">Simulasi #5: Bel Pintu Rumah</h3>
+              <span class="bg-emerald-200 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">Sensor Tekan (Push Button)</span>
+            </div>
+
+            <!-- Visual Canvas -->
+            <div id="sim4-canvas" class="bg-white rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden">
+              <div id="sim4-bell" class="text-5xl text-slate-400 transition-all duration-200">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+
+              <div id="sim4-wave" class="hidden text-amber-500 font-bold text-sm tracking-widest animate-bounce">
+                🔔 DING DONG! DING DONG!
+              </div>
+
+              <button id="sim4-btn" onmousedown="pressSim4Button(true)" onmouseup="pressSim4Button(false)" ontouchstart="pressSim4Button(true)" ontouchend="pressSim4Button(false)" class="btn-bounce bg-red-500 hover:bg-red-600 text-white font-extrabold px-6 py-3 rounded-2xl border-4 border-slate-900 shadow-lg flex items-center space-x-2 text-sm">
+                <i class="fa-solid fa-hand-pointer"></i>
+                <span>TEKAN & TAHAN SAKELAR</span>
+              </button>
+            </div>
+
+            <!-- Instruction -->
+            <p class="text-xs text-slate-600 text-center italic">
+              *Tekan dan tahan tombol untuk memberikan tekanan mekanis sakelar.
+            </p>
+
+            <!-- Logic Display -->
+            <div class="bg-white p-3 rounded-xl border border-slate-900 text-xs space-y-1 font-mono">
+              <div><strong class="text-slate-500">Kondisi IF:</strong> Tombol Ditekan == TRUE</div>
+              <div><strong class="text-slate-500">Status Output:</strong> <span id="sim4-status" class="text-red-500 font-bold">Bel DIAM (False)</span></div>
+            </div>
+          </div>
+
+          <!-- SIMULASI 6: SENSOR SENTUH (TOUCHSCREEN HP) -->
+          <div class="bg-pink-50 rounded-3xl p-6 border-4 border-slate-900 shadow-md space-y-4">
+            <div class="flex items-center justify-between border-b-2 border-pink-200 pb-3">
+              <h3 class="text-lg font-bold text-slate-800">Simulasi #6: Layar Touchscreen Smartphone</h3>
+              <span class="bg-pink-200 text-pink-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">Sensor Sentuh (Touch Sensor)</span>
+            </div>
+
+            <!-- Visual Canvas -->
+            <div class="bg-slate-900 rounded-3xl p-4 border-4 border-slate-700 h-56 flex flex-col items-center justify-between relative overflow-hidden max-w-xs mx-auto shadow-xl">
+              <!-- Phone Notch -->
+              <div class="w-16 h-3 bg-slate-800 rounded-b-lg border-x border-b border-slate-600"></div>
+
+              <!-- App Icon Screen -->
+              <div id="simPhoneApp" class="w-20 h-20 bg-pink-500 hover:bg-pink-400 rounded-2xl border-2 border-white cursor-pointer flex flex-col items-center justify-center text-white font-bold shadow-lg transition-all duration-300" onclick="touchSimPhone()">
+                <i class="fa-solid fa-gamepad text-3xl mb-1"></i>
+                <span class="text-[10px]">GAME APP</span>
+              </div>
+
+              <!-- Touch Ripple Feedback -->
+              <div id="simPhoneStatusText" class="text-xs font-extrabold text-pink-300 text-center">
+                Sentuh ikon game untuk membuka!
+              </div>
+
+              <!-- Home Bar -->
+              <div class="w-20 h-1 bg-slate-500 rounded-full"></div>
+            </div>
+
+            <!-- Logic Display -->
+            <div class="bg-white p-3 rounded-xl border border-slate-900 text-xs space-y-1 font-mono">
+              <div><strong class="text-slate-500">Kondisi IF:</strong> Jari Menyentuh Layar (Touch)</div>
+              <div><strong class="text-slate-500">Status Output:</strong> <span id="simTouchStatus" class="text-red-500 font-bold">Aplikasi Tertutup (False)</span></div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 7. MENU KUIS INTERAKTIF (3 LEVEL) ------------------ -->
+    <section id="sec-kuis" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center justify-between mb-6">
+          <div class="flex items-center space-x-4">
+            <div class="w-16 h-16 bg-purple-100 text-purple-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+              <i class="fa-solid fa-award"></i>
+            </div>
+            <div>
+              <h2 class="text-2xl md:text-3xl font-bold">Kuis Evaluasi Gamifikasi</h2>
+              <p class="text-slate-600">Uji kemampuanmu dan dapatkan sertifikat juara!</p>
+            </div>
+          </div>
+          <button id="btnExitKuis" onclick="resetKuisToLevelSelect()" class="hidden btn-bounce bg-red-100 text-red-600 hover:bg-red-200 px-4 py-2 rounded-2xl font-bold border-2 border-red-300 text-sm">
+            <i class="fa-solid fa-right-from-bracket mr-1"></i> Ganti Level
+          </button>
+        </div>
+
+        <!-- 1. LEVEL SELECT & NAME INPUT -->
+        <div id="kuis-start-box" class="space-y-6">
+          <div class="bg-purple-50 p-6 rounded-3xl border-2 border-purple-200 max-w-xl mx-auto space-y-4">
+            <label class="block text-slate-800 font-bold text-center text-lg">Masukkan Nama Lengkap untuk Sertifikat:</label>
+            <input type="text" id="quizUserName" placeholder="Contoh: Shaka & Haflasea" class="w-full px-4 py-3 rounded-2xl border-2 border-slate-900 focus:outline-none focus:ring-4 focus:ring-purple-300 text-center font-bold text-lg">
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto">
+            
+            <!-- Easy -->
+            <div onclick="startKuis('mudah')" class="btn-bounce bg-emerald-50 hover:bg-emerald-100 p-6 rounded-3xl border-4 border-slate-900 text-center cursor-pointer space-y-3">
+              <div class="w-16 h-16 bg-emerald-400 text-slate-900 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+                <i class="fa-solid fa-seedling"></i>
+              </div>
+              <h3 class="text-xl font-bold text-emerald-900">Level Mudah</h3>
+              <p class="text-xs text-slate-600">15 Soal dasar pengenalan 6 jenis sensor &amp; logika dasar.</p>
+              <span class="inline-block bg-emerald-200 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">4 Pilihan Jawaban</span>
+            </div>
+
+            <!-- Medium -->
+            <div onclick="startKuis('sedang')" class="btn-bounce bg-amber-50 hover:bg-amber-100 p-6 rounded-3xl border-4 border-slate-900 text-center cursor-pointer space-y-3">
+              <div class="w-16 h-16 bg-amber-400 text-slate-900 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+                <i class="fa-solid fa-tree"></i>
+              </div>
+              <h3 class="text-xl font-bold text-amber-900">Level Sedang</h3>
+              <p class="text-xs text-slate-600">15 Soal terapan cara kerja sensor di sekitar kita.</p>
+              <span class="inline-block bg-amber-200 text-amber-800 text-xs font-bold px-3 py-1 rounded-full">4 Pilihan Jawaban</span>
+            </div>
+
+            <!-- Hard -->
+            <div onclick="startKuis('sulit')" class="btn-bounce bg-red-50 hover:bg-red-100 p-6 rounded-3xl border-4 border-slate-900 text-center cursor-pointer space-y-3">
+              <div class="w-16 h-16 bg-red-400 text-slate-900 rounded-2xl mx-auto flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+                <i class="fa-solid fa-fire"></i>
+              </div>
+              <h3 class="text-xl font-bold text-red-900">Level Sulit</h3>
+              <p class="text-xs text-slate-600">15 Soal analisis hubungan logika IF-THEN-ELSE.</p>
+              <span class="inline-block bg-red-200 text-red-800 text-xs font-bold px-3 py-1 rounded-full">4 Pilihan Jawaban</span>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- 2. QUIZ QUESTION PLAYGROUND -->
+        <div id="kuis-play-box" class="space-y-6 hidden max-w-3xl mx-auto">
+          
+          <!-- Progress Bar & Score -->
+          <div class="flex items-center justify-between bg-slate-100 p-4 rounded-2xl border-2 border-slate-300">
+            <span id="kuisProgressText" class="font-bold text-sm text-slate-700">Soal 1 / 15</span>
+            <div class="flex items-center space-x-2">
+              <i class="fa-solid fa-star text-amber-400 text-xl"></i>
+              <span id="kuisLiveScore" class="font-extrabold text-lg text-slate-800">Skor: 0</span>
+            </div>
+          </div>
+
+          <!-- Question Card -->
+          <div class="bg-white p-6 rounded-3xl border-4 border-slate-900 shadow-md space-y-4">
+            <h3 id="kuisQuestionText" class="text-lg md:text-xl font-bold text-slate-800 leading-snug">
+              Pertanyaan kuis akan muncul di sini...
+            </h3>
+
+            <!-- Options Grid -->
+            <div id="kuisOptionsGrid" class="grid grid-cols-1 gap-3 pt-2">
+              <!-- Options populated dynamically -->
+            </div>
+          </div>
+
+          <!-- Explanation Box Feedback -->
+          <div id="kuisFeedbackBox" class="hidden p-4 rounded-2xl border-2 space-y-2">
+            <h4 id="kuisFeedbackTitle" class="font-bold text-base">Feedback</h4>
+            <p id="kuisFeedbackDesc" class="text-sm">Penjelasan detail jawaban.</p>
+            <button id="btnNextSoal" onclick="nextQuestion()" class="btn-bounce bg-slate-900 text-white font-bold px-5 py-2 rounded-xl text-sm mt-2">
+              Soal Selanjutnya <i class="fa-solid fa-arrow-right ml-1"></i>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- 3. QUIZ RESULT & CERTIFICATE -->
+        <div id="kuis-result-box" class="hidden space-y-6 max-w-2xl mx-auto text-center">
+          
+          <!-- Certificate Card -->
+          <div id="certificateCard" class="bg-amber-50 p-8 rounded-4xl border-8 border-amber-400 shadow-2xl relative overflow-hidden space-y-4 text-slate-800">
+            <div class="text-amber-600 text-4xl"><i class="fa-solid fa-award"></i></div>
+            <h3 class="text-2xl font-extrabold uppercase tracking-widest text-amber-900">Sertifikat Penghargaan</h3>
+            <p class="text-sm text-slate-600">Diberikan secara bangga kepada:</p>
+            <h2 id="certName" class="text-3xl font-extrabold text-blue-700 underline decoration-amber-400 decoration-4">Nama Murid</h2>
+            <p class="text-sm text-slate-700">Atas keberhasilannya menyelesaikan Kuis Evaluasi Pembelajaran:</p>
+            <p class="font-bold text-base text-slate-800">"Pengenalan Sensor & Logika Digital"</p>
+            <div class="bg-white p-4 rounded-2xl border-2 border-amber-300 inline-block my-2">
+              <span class="text-xs uppercase text-slate-500 font-bold block">Skor Akhir</span>
+              <span id="certScore" class="text-4xl font-extrabold text-emerald-600">100</span>
+            </div>
+            <p id="certMotivation" class="text-xs italic text-slate-600">"Luar biasa! Kamu adalah calon ahli komputer masa depan!"</p>
+          </div>
+
+          <button onclick="resetKuisToLevelSelect()" class="btn-bounce bg-purple-600 hover:bg-purple-700 text-white font-extrabold px-8 py-3 rounded-2xl text-lg shadow-lg border-2 border-slate-900">
+            <i class="fa-solid fa-rotate-right mr-2"></i>Coba Level Lain
+          </button>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 8. MENU GAMES (DRAG AND DROP / MATCHING 4 SENSOR) ------------------ -->
+    <section id="sec-games" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-orange-100 text-orange-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-puzzle-piece"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Mini Game: Pasangkan Sensor & Perangkat!</h2>
+            <p class="text-slate-600">Klik item di kiri, lalu klik pasangan yang cocok di kanan!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+          
+          <!-- Left Column: Items -->
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-700 text-center mb-2">1. Pilih Jenis Sensor:</h3>
+            
+            <div id="game-left-1" onclick="selectGameItem('left', 1)" class="game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-amber-400 rounded-xl flex items-center justify-center text-white font-extrabold">A</span>
+              <span>Sensor Tekan (Push Button / Tactile Switch)</span>
+            </div>
+
+            <div id="game-left-2" onclick="selectGameItem('left', 2)" class="game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-purple-400 rounded-xl flex items-center justify-center text-white font-extrabold">B</span>
+              <span>Sensor Berat (Load Cell / Weight Sensor)</span>
+            </div>
+
+            <div id="game-left-3" onclick="selectGameItem('left', 3)" class="game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-emerald-400 rounded-xl flex items-center justify-center text-white font-extrabold">C</span>
+              <span>Sensor Sentuh (Capacitive Touch Sensor)</span>
+            </div>
+
+            <div id="game-left-4" onclick="selectGameItem('left', 4)" class="game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-blue-400 rounded-xl flex items-center justify-center text-white font-extrabold">D</span>
+              <span>Sensor Jarak (Proximity Sensor)</span>
+            </div>
+
+            <div id="game-left-5" onclick="selectGameItem('left', 5)" class="game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-rose-500 rounded-xl flex items-center justify-center text-white font-extrabold">E</span>
+              <span>Sensor Suhu (Thermal / Thermistor)</span>
+            </div>
+
+            <div id="game-left-6" onclick="selectGameItem('left', 6)" class="game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-yellow-500 rounded-xl flex items-center justify-center text-white font-extrabold">F</span>
+              <span>Sensor Cahaya (LDR)</span>
+            </div>
+          </div>
+
+          <!-- Right Column: Targets -->
+          <div class="space-y-3">
+            <h3 class="font-bold text-slate-700 text-center mb-2">2. Pilih Contoh Perangkat Nyata:</h3>
+            
+            <div id="game-right-5" onclick="selectGameItem('right', 5)" class="game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-rose-400 rounded-xl flex items-center justify-center text-white font-extrabold">1</span>
+              <span>AC Otomatis & Penanak Nasi (Rice Cooker)</span>
+            </div>
+
+            <div id="game-right-3" onclick="selectGameItem('right', 3)" class="game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-indigo-400 rounded-xl flex items-center justify-center text-white font-extrabold">2</span>
+              <span>Layar Smartphone Touchscreen</span>
+            </div>
+
+            <div id="game-right-1" onclick="selectGameItem('right', 1)" class="game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-cyan-400 rounded-xl flex items-center justify-center text-white font-extrabold">3</span>
+              <span>Tombol Bel Pintu & Tombol Lift</span>
+            </div>
+
+            <div id="game-right-6" onclick="selectGameItem('right', 6)" class="game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-yellow-400 rounded-xl flex items-center justify-center text-white font-extrabold">4</span>
+              <span>Lampu Jalan Otomatis Saat Malam Hari</span>
+            </div>
+
+            <div id="game-right-4" onclick="selectGameItem('right', 4)" class="game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-purple-400 rounded-xl flex items-center justify-center text-white font-extrabold">5</span>
+              <span>Kran Air Otomatis Wastafel</span>
+            </div>
+
+            <div id="game-right-2" onclick="selectGameItem('right', 2)" class="game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3">
+              <span class="w-8 h-8 bg-pink-400 rounded-xl flex items-center justify-center text-white font-extrabold">6</span>
+              <span>Timbangan Buah Digital di Supermarket</span>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="mt-6 flex justify-between items-center bg-orange-50 p-4 rounded-2xl border-2 border-orange-200">
+          <span id="gameStatusText" class="font-bold text-sm text-orange-900">Pilih satu item kiri lalu pilih item kanan!</span>
+          <button onclick="resetMiniGame()" class="btn-bounce bg-orange-500 hover:bg-orange-600 text-white font-bold px-4 py-2 rounded-xl text-sm">
+            <i class="fa-solid fa-rotate-right mr-1"></i> Reset Game
+          </button>
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 9. MENU KESIMPULAN ------------------ -->
+    <section id="sec-kesimpulan" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-indigo-100 text-indigo-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-list-check"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Kesimpulan Pembelajaran</h2>
+            <p class="text-slate-600">Rangkuman penting yang sudah kita pelajari hari ini!</p>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          
+          <div class="bg-indigo-50 p-5 rounded-2xl border-2 border-indigo-200 flex items-start space-x-4">
+            <div class="text-indigo-600 text-2xl font-bold">1.</div>
+            <div>
+              <h4 class="font-bold text-indigo-900 text-base">Ragam Sensor Utama Perangkat Pintar</h4>
+              <p class="text-sm text-slate-700">
+                Sensor bertugas menangkap rangsangan fisik: <strong>Proximity</strong> (Jarak), <strong>LDR</strong> (Cahaya), <strong>Suhu</strong> (Panas/Dingin), <strong>Sensor Tekan</strong> (Tombol Bel/Lift), <strong>Sensor Berat</strong> (Timbangan), dan <strong>Sensor Sentuh</strong> (Touchscreen HP).
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-purple-50 p-5 rounded-2xl border-2 border-purple-200 flex items-start space-x-4">
+            <div class="text-purple-600 text-2xl font-bold">2.</div>
+            <div>
+              <h4 class="font-bold text-purple-900 text-base">Logika Digital (Sebab - Akibat)</h4>
+              <p class="text-sm text-slate-700">
+                Komputer mengambil keputusan berdasarkan aturan logika IF (Jika Aksi Terjadi) THEN (Lakukan Reaksi Output) ELSE (Lakukan Reaksi Lain).
+              </p>
+            </div>
+          </div>
+
+          <div class="bg-pink-50 p-5 rounded-2xl border-2 border-pink-200 flex items-start space-x-4">
+            <div class="text-pink-600 text-2xl font-bold">3.</div>
+            <div>
+              <h4 class="font-bold text-pink-900 text-base">Aplikasi Otomatisasi Modern</h4>
+              <p class="text-sm text-slate-700">
+                Kombinasi sensor dan logika digital mempermudah hidup manusia, seperti kran otomatis, lampu cerdas, pendingin AC otomatis, timbangan digital, hingga robotika canggih!
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+
+    <!-- ------------------ 10. MENU PAPAN REFLEKSI KOLABORATIF ------------------ -->
+    <section id="sec-refleksi" class="spa-section space-y-6 hidden">
+      <div class="bg-white rounded-3xl p-6 md:p-8 border-4 border-slate-900 shadow-lg">
+        
+        <div class="flex items-center space-x-4 mb-6">
+          <div class="w-16 h-16 bg-teal-100 text-teal-600 rounded-3xl flex items-center justify-center text-3xl font-bold border-2 border-slate-900">
+            <i class="fa-solid fa-comments"></i>
+          </div>
+          <div>
+            <h2 class="text-2xl md:text-3xl font-bold">Papan Refleksi Kolaboratif</h2>
+            <p class="text-slate-600">Bagikan pesan, perasaan, dan kesan belajarmu di sini!</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          
+          <!-- Refleksi Form -->
+          <div class="lg:col-span-5 bg-teal-50 p-6 rounded-3xl border-4 border-slate-900 space-y-4">
+            <h3 class="text-lg font-bold text-teal-900">Isi Form Refleksi:</h3>
+            
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Nama Siswa:</label>
+              <input type="text" id="refName" placeholder="Contoh: Shaka / Haflasea" class="w-full px-4 py-2 rounded-xl border-2 border-slate-900 text-sm font-bold">
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Bagaimana Perasaanmu Hari Ini?</label>
+              <select id="refMood" class="w-full px-4 py-2 rounded-xl border-2 border-slate-900 text-sm font-bold">
+                <option value="😃 Senang & Seru">😃 Senang & Seru</option>
+                <option value="🤩 Takjub / Hebat">🤩 Takjub / Hebat</option>
+                <option value="🤔 Makin Penasaran">🤔 Makin Penasaran</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Pesan Refleksi / Hal Baru yang Dipelajari:</label>
+              <textarea id="refMessage" rows="3" placeholder="Tuliskan pengalaman belajarmu..." class="w-full px-4 py-2 rounded-xl border-2 border-slate-900 text-sm"></textarea>
+            </div>
+
+            <button onclick="addStickyNote()" class="btn-bounce w-full bg-teal-500 hover:bg-teal-600 text-white font-extrabold py-3 rounded-2xl shadow-md border-2 border-slate-900 flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Tempelkan di Papan Virtual</span>
+            </button>
+          </div>
+
+          <!-- Sticky Notes Board -->
+          <div class="lg:col-span-7 bg-amber-100/60 p-6 rounded-3xl border-4 border-slate-900 min-h-[350px]">
+            <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center space-x-2">
+              <i class="fa-solid fa-note-sticky text-amber-500"></i>
+              <span>Papan Sticky Notes Virtual:</span>
+            </h3>
+
+            <div id="stickyBoard" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              
+              <!-- Sample Sticky Note 1 -->
+              <div class="bg-yellow-200 p-4 rounded-2xl border-2 border-slate-900 shadow transform -rotate-1 relative space-y-2">
+                <div class="flex justify-between items-center border-b border-yellow-400 pb-1">
+                  <span class="font-extrabold text-sm text-slate-900">Shaka</span>
+                  <span class="text-xs">😃 Senang & Seru</span>
+                </div>
+                <p class="text-xs text-slate-800 leading-snug">
+                  "Aku baru tahu kalau kran di mall pakai Sensor Proximity dan Bel rumah pakai Sensor Mekanis!"
+                </p>
+              </div>
+
+              <!-- Sample Sticky Note 2 -->
+              <div class="bg-pink-200 p-4 rounded-2xl border-2 border-slate-900 shadow transform rotate-2 relative space-y-2">
+                <div class="flex justify-between items-center border-b border-pink-400 pb-1">
+                  <span class="font-extrabold text-sm text-slate-900">Haflasea</span>
+                  <span class="text-xs">🤩 Takjub / Hebat</span>
+                </div>
+                <p class="text-xs text-slate-800 leading-snug">
+                  "Simulasi Sensor Suhu AC seru banget! Komputer bisa tahu kapan ruangan kepanasan!"
+                </p>
+              </div>
+
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+
+  <!-- ==================== 11. FOOTER ==================== -->
+  <footer class="bg-slate-900 text-white border-t-4 border-brandYellow py-6 mt-12">
+    <div class="max-w-7xl mx-auto px-4 text-center space-y-2">
+      <p class="text-sm font-semibold text-slate-300">
+        Media Pembelajaran Interaktif • Pengenalan Dasar Sistem Komputer
+      </p>
+      <p class="text-xs text-amber-400 font-bold">
+        by Lusia Lobo Copyright 2026
+      </p>
+    </div>
+  </footer>
+
+
+  <!-- ==================== PERSYARATAN TEKNIS JAVASCRIPT & AUDIO ==================== -->
+  <script>
+    /* ==========================================================================
+       1. WEB AUDIO API SYNTHESIZER (SFX TANPA FILE EXTERNAL MP3)
+       ========================================================================== */
+    let audioEnabled = true;
+    let audioCtx = null;
+
+    function initAudioContext() {
+      if (!audioCtx) {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      }
+    }
+
+    function playTone(freq, type, duration) {
+      if (!audioEnabled) return;
+      try {
+        initAudioContext();
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+
+        osc.type = type || 'sine';
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+
+        gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        osc.start();
+        osc.stop(audioCtx.currentTime + duration);
+      } catch (e) {
+        console.log("Audio Error:", e);
+      }
+    }
+
+    function playSoundEffect(name) {
+      if (name === 'click') {
+        playTone(400, 'sine', 0.1);
+      } else if (name === 'correct') {
+        playTone(523.25, 'triangle', 0.15); // C5
+        setTimeout(() => playTone(659.25, 'triangle', 0.2), 100); // E5
+      } else if (name === 'wrong') {
+        playTone(200, 'sawtooth', 0.25);
+      } else if (name === 'win') {
+        playTone(523.25, 'sine', 0.15);
+        setTimeout(() => playTone(659.25, 'sine', 0.15), 120);
+        setTimeout(() => playTone(783.99, 'sine', 0.3), 240);
+      } else if (name === 'bell') {
+        playTone(880, 'sine', 0.3); // A5 Bell tone
+        setTimeout(() => playTone(659.25, 'sine', 0.5), 250); // E5
+      }
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      const icon = document.getElementById('audioIcon');
+      const text = document.getElementById('audioStatusText');
+      if (audioEnabled) {
+        icon.className = "fa-solid fa-volume-high";
+        text.innerText = "SFX ON";
+        playSoundEffect('click');
+      } else {
+        icon.className = "fa-solid fa-volume-xmark";
+        text.innerText = "SFX OFF";
+      }
+    }
+
+
+    /* ==========================================================================
+       2. SPA NAVIGATION SYSTEM (TOGGLE SECTION)
+       ========================================================================== */
+    function navigateTo(sectionId) {
+      playSoundEffect('click');
+      const sections = document.querySelectorAll('.spa-section');
+      sections.forEach(sec => {
+        sec.classList.add('hidden');
+      });
+
+      const targetSec = document.getElementById('sec-' + sectionId);
+      if (targetSec) {
+        targetSec.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+
+    /* ==========================================================================
+       3. FLIP CARD PEMANTIK LOGIC
+       ========================================================================== */
+    function flipCard(cardEl) {
+      playSoundEffect('click');
+      cardEl.classList.toggle('flipped');
+    }
+
+
+    /* ==========================================================================
+       4. SUB-TAB MATERI NAVIGASI
+       ========================================================================== */
+    function switchMateriTab(tabId) {
+      playSoundEffect('click');
+      const tabContents = document.querySelectorAll('.materi-tab-content');
+      tabContents.forEach(c => c.classList.add('hidden'));
+
+      const btns = document.querySelectorAll('.materi-tab-btn');
+      btns.forEach(b => {
+        b.className = "materi-tab-btn btn-bounce bg-slate-100 text-slate-700 hover:bg-slate-200 px-5 py-2.5 rounded-2xl font-bold border-2 border-slate-300 text-sm md:text-base";
+      });
+
+      document.getElementById(tabId).classList.remove('hidden');
+      
+      const activeBtn = document.getElementById('btn-' + tabId);
+      if (activeBtn) {
+        activeBtn.className = "materi-tab-btn btn-bounce bg-blue-600 text-white px-5 py-2.5 rounded-2xl font-bold border-2 border-slate-900 text-sm md:text-base";
+      }
+    }
+
+
+    /* ==========================================================================
+       5. SIMULASI VIRTUAL LOGIC (SIMULASI SENSOR PROXIMITY, LDR, SUHU, BERAT, TEKAN, & SENTUH)
+       ========================================================================== */
+    // Simulasi 1: Proximity
+    function updateSimulasi1() {
+      const dist = parseInt(document.getElementById('sim1-slider').value);
+      document.getElementById('sim1-dist-text').innerText = dist + " cm";
+
+      const hand = document.getElementById('sim1-hand');
+      const water = document.getElementById('sim1-water');
+      const status = document.getElementById('sim1-status');
+      const beam = document.getElementById('sim1-beam');
+
+      const topPos = 60 + (dist * 3);
+      hand.style.top = topPos + "px";
+
+      if (dist <= 10) {
+        water.style.height = "60px";
+        status.innerText = "Air MENGALIR (True)";
+        status.className = "text-emerald-600 font-bold";
+        beam.className = "w-12 h-20 bg-emerald-300/60 border-x border-dashed border-emerald-500 transition-all duration-300";
+      } else {
+        water.style.height = "0px";
+        status.innerText = "Air MATI (False)";
+        status.className = "text-red-500 font-bold";
+        beam.className = "w-12 h-20 bg-amber-200/30 border-x border-dashed border-amber-400 transition-all duration-300";
+      }
+    }
+
+    // Simulasi 2: Sensor Cahaya (LDR - Lampu Jalan)
+    function updateSimulasiLdr() {
+      const lux = parseInt(document.getElementById('simLdrSlider').value);
+      const text = document.getElementById('simLdrText');
+      const bg = document.getElementById('simLdrBg');
+      const skyIcon = document.getElementById('simLdrSkyIcon');
+      const lightBulb = document.getElementById('simLdrLightBulb');
+      const glow = document.getElementById('simLdrGlow');
+      const status = document.getElementById('simLdrStatus');
+
+      if (lux >= 70) {
+        text.innerText = `${lux}% (Terang Siang)`;
+        bg.className = "bg-sky-400 rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden transition-colors duration-500";
+        skyIcon.innerHTML = '<i class="fa-solid fa-sun"></i>';
+        skyIcon.className = "text-3xl text-yellow-300 animate-spin-slow";
+      } else if (lux >= 40) {
+        text.innerText = `${lux}% (Sore Senja)`;
+        bg.className = "bg-amber-600 rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden transition-colors duration-500";
+        skyIcon.innerHTML = '<i class="fa-solid fa-cloud-sun"></i>';
+        skyIcon.className = "text-3xl text-amber-200";
+      } else {
+        text.innerText = `${lux}% (Gelap Malam)`;
+        bg.className = "bg-slate-900 rounded-2xl p-6 border-2 border-slate-900 h-56 flex flex-col items-center justify-between relative overflow-hidden transition-colors duration-500";
+        skyIcon.innerHTML = '<i class="fa-solid fa-moon"></i>';
+        skyIcon.className = "text-3xl text-yellow-100";
+      }
+
+      if (lux < 40) {
+        lightBulb.className = "w-16 h-10 bg-yellow-300 rounded-t-full border-2 border-slate-900 shadow-xl flex items-center justify-center text-xl text-slate-900 transition-all duration-300 relative";
+        glow.classList.remove('hidden');
+        status.innerText = "Lampu Jalan MENYALA (True)";
+        status.className = "text-emerald-600 font-bold";
+      } else {
+        lightBulb.className = "w-16 h-10 bg-slate-400 rounded-t-full border-2 border-slate-900 shadow-inner flex items-center justify-center text-xl text-slate-600 transition-all duration-300 relative";
+        glow.classList.add('hidden');
+        status.innerText = "Lampu Jalan MATI (False)";
+        status.className = "text-red-500 font-bold";
+      }
+    }
+
+    // Simulasi 3: Sensor Suhu (AC / Kipas Angin)
+    function updateSimulasiSuhu() {
+      const temp = parseInt(document.getElementById('simTempSlider').value);
+      document.getElementById('simTempText').innerText = `${temp} °C`;
+      document.getElementById('simTempDisplay').innerText = `${temp} °C`;
+
+      const fan = document.getElementById('simFanIcon');
+      const msg = document.getElementById('simTempMsg');
+      const status = document.getElementById('simTempStatus');
+
+      if (temp > 30) {
+        fan.className = "text-5xl text-rose-500 animate-spin transition-all duration-300";
+        msg.innerText = "🔥 Panas! AC & Kipas Menyala!";
+        msg.className = "text-xs font-extrabold text-rose-600 animate-pulse";
+        status.innerText = "Kipas AC MENYALA (True)";
+        status.className = "text-emerald-600 font-bold";
+      } else {
+        fan.className = "text-5xl text-slate-300 transition-all duration-300";
+        msg.innerText = "Ruangan Sejuk (Mati)";
+        msg.className = "text-xs font-bold text-slate-500";
+        status.innerText = "Kipas AC MATI (False)";
+        status.className = "text-red-500 font-bold";
+      }
+    }
+
+    // Simulasi 4: Sensor Berat (Load Cell)
+    function updateSimulasiBerat() {
+      const count = parseInt(document.getElementById('simWeightSlider').value);
+      const weight = (count * 0.5).toFixed(1);
+      
+      document.getElementById('simWeightText').innerText = `${count} Buah (${weight} kg)`;
+      document.getElementById('simWeightDisplay').innerText = `${weight} kg`;
+
+      const fruitBox = document.getElementById('simFruitBox');
+      const status = document.getElementById('simWeightStatus');
+
+      if (count > 0) {
+        playSoundEffect('click');
+        fruitBox.className = "text-5xl transition-all duration-300 transform scale-110 opacity-100 animate-bounce";
+        status.innerText = `Terdeteksi Beban ${weight} kg (True)`;
+        status.className = "text-emerald-600 font-bold";
+      } else {
+        fruitBox.className = "text-5xl transition-all duration-300 transform scale-75 opacity-30";
+        status.innerText = "Kosong (False)";
+        status.className = "text-red-500 font-bold";
+      }
+    }
+
+    // Simulasi 3: Sensor Tekan (Push Button Bel Pintu)
+    function pressSim4Button(isPressed) {
+      const bell = document.getElementById('sim4-bell');
+      const wave = document.getElementById('sim4-wave');
+      const status = document.getElementById('sim4-status');
+      const btn = document.getElementById('sim4-btn');
+
+      if (isPressed) {
+        playSoundEffect('bell');
+        bell.className = "text-6xl text-amber-500 transform scale-125 transition-all duration-200";
+        wave.classList.remove('hidden');
+        status.innerText = "Bel BERBUNYI (True)";
+        status.className = "text-emerald-600 font-bold";
+        btn.classList.add('scale-95', 'bg-red-700');
+      } else {
+        bell.className = "text-5xl text-slate-400 transition-all duration-200";
+        wave.classList.add('hidden');
+        status.innerText = "Bel DIAM (False)";
+        status.className = "text-red-500 font-bold";
+        btn.classList.remove('scale-95', 'bg-red-700');
+      }
+    }
+
+    // Simulasi 4: Sensor Sentuh (Touchscreen Smartphone)
+    let isTouchActive = false;
+    function touchSimPhone() {
+      isTouchActive = !isTouchActive;
+      const appIcon = document.getElementById('simPhoneApp');
+      const statusText = document.getElementById('simPhoneStatusText');
+      const status = document.getElementById('simTouchStatus');
+
+      if (isTouchActive) {
+        playSoundEffect('correct');
+        appIcon.className = "w-20 h-20 bg-emerald-500 rounded-2xl border-4 border-amber-300 cursor-pointer flex flex-col items-center justify-center text-white font-bold shadow-2xl transition-all duration-300 transform scale-110";
+        statusText.innerText = "🎮 Game Terbuka! Sentuhan Terdeteksi!";
+        statusText.className = "text-xs font-extrabold text-emerald-400 text-center animate-pulse";
+        status.innerText = "Aplikasi TERBUKA (True)";
+        status.className = "text-emerald-600 font-bold";
+      } else {
+        playSoundEffect('click');
+        appIcon.className = "w-20 h-20 bg-pink-500 hover:bg-pink-400 rounded-2xl border-2 border-white cursor-pointer flex flex-col items-center justify-center text-white font-bold shadow-lg transition-all duration-300";
+        statusText.innerText = "Sentuh ikon game untuk membuka!";
+        statusText.className = "text-xs font-extrabold text-pink-300 text-center";
+        status.innerText = "Aplikasi Tertutup (False)";
+        status.className = "text-red-500 font-bold";
+      }
+    }
+
+
+    /* ==========================================================================
+       6. ENGINE KUIS EVALUASI (3 LEVEL - 15 SOAL CAMPURAN SEMUA MATERI)
+       ========================================================================== */
+    const quizData = {
+      mudah: [
+        {
+          q: "Apa fungsi utama sensor pada perangkat komputer pintar?",
+          options: ["Sebagai perhiasan", "Sebagai 'indra' penerima informasi lingkungan", "Untuk menyimpan game", "Untuk mencetak kertas"],
+          ans: 1,
+          exp: "Sensor berfungsi sebagai 'indra' perangkat untuk menangkap informasi dari lingkungan sekitar."
+        },
+        {
+          q: "Sensor yang dapat mengukur jarak atau mendeteksi benda tanpa menyentuh adalah...",
+          options: ["Sensor Suhu", "Sensor Jarak (Proximity)", "Sensor Suara", "Sensor Rasa"],
+          ans: 1,
+          exp: "Sensor Proximity bertugas mengukur jarak benda tanpa perlu bersentuhan fisik."
+        },
+        {
+          q: "Sensor LDR digunakan untuk mendeteksi intensitas...",
+          options: ["Cahaya", "Suara", "Angin", "Tekanan"],
+          ans: 0,
+          exp: "LDR kepanjangan dari Light Dependent Resistor yang peka terhadap cahaya."
+        },
+        {
+          q: "Sensor yang dapat merasakan derajat panas dan dingin udara disebut...",
+          options: ["Sensor Suhu (Thermal)", "Sensor Jarak", "Sensor Cahaya", "Sensor Warna"],
+          ans: 0,
+          exp: "Sensor suhu mengukur suhu ruangan atau benda seperti termometer."
+        },
+        {
+          q: "Ketika kamu menekan tombol bel rumah atau tombol lift, kamu mengaktifkan sensor...",
+          options: ["Sensor Tekan (Push Button)", "Sensor Cahaya", "Sensor Kamera", "Sensor Suara"],
+          ans: 0,
+          exp: "Sensor Tekan (Push Button) merespons dorongan fisik dari jemari tangan."
+        },
+        {
+          q: "Timbangan buah digital di supermarket menggunakan jenis sensor apa untuk menghitung berat barang?",
+          options: ["Sensor Suhu", "Sensor Berat (Load Cell)", "Sensor Proximity", "Sensor Suara"],
+          ans: 1,
+          exp: "Sensor Berat (Load Cell) merasakan desakan beban atau berat benda di atasnya."
+        },
+        {
+          q: "Layar smartphone yang langsung merespons saat diusap halus jari tangan memakai sensor...",
+          options: ["Sensor Sentuh (Touch Sensor)", "Sensor Suhu", "Sensor Angin", "Sensor Kompas"],
+          ans: 0,
+          exp: "Touchscreen HP memanfaatkan Sensor Sentuh kapasitif yang peka terhadap sentuhan kulit."
+        },
+        {
+          q: "Dalam aturan logika digital, kata 'IF' berarti...",
+          options: ["Maka", "Jika", "Jika Tidak", "Selesai"],
+          ans: 1,
+          exp: "'IF' merupakan bahasa Inggris untuk 'JIKA' sebagai syarat awal."
+        },
+        {
+          q: "Jika tangan didekatkan ke kran otomatis, reaksi yang terjadi adalah...",
+          options: ["Air mengalir", "Lampu padam", "Kran mengeluarkan bunyi sirene", "Tidak ada reaksi"],
+          ans: 0,
+          exp: "Dekatnya tangan menjadi input 'IF' untuk menyalakan kran air."
+        },
+        {
+          q: "Kata 'THEN' dalam kalimat logika digital memiliki arti...",
+          options: ["Maka / Reaksi", "Jika", "Atau", "Selesai"],
+          ans: 0,
+          exp: "'THEN' menyatakan aksi atau reaksi yang dihasilkan jika syarat terpenuhi."
+        },
+        {
+          q: "Lampu jalan otomatis menyala ketika kondisi cuaca sekitar...",
+          options: ["Panas", "Terang", "Gelap (Malam)", "Bising"],
+          ans: 2,
+          exp: "Sensor LDR pada lampu jalan mendeteksi kondisi gelap di malam hari untuk menyalakan lampu."
+        },
+        {
+          q: "Hubungan antara aksi (input) dan reaksi (output) dalam komputer disebut...",
+          options: ["Hubungan teman", "Sebab - Akibat", "Sebab - Akibat tak teratur", "Tebak-tebakan"],
+          ans: 1,
+          exp: "Logika komputer bekerja berdasarkan aturan sebab-akibat yang pasti."
+        },
+        {
+          q: "Perangkat penanak nasi (Rice Cooker) memakai sensor suhu agar...",
+          options: ["Nasi tidak gosong dan berhenti memasak saat matang", "Layar HP menyala", "Air kran mengalir", "Lampu jalan berkedip"],
+          ans: 0,
+          exp: "Rice Cooker mengukur tingkat kepanasan nasi dengan sensor suhu secara otomatis."
+        },
+        {
+          q: "Perintah 'ELSE' pada logika komputer akan dijalankan apabila...",
+          options: ["Syarat 'IF' bernilai salah (False)", "Syarat 'IF' bernilai benar (True)", "Baterai habis", "Layar disentuh"],
+          ans: 0,
+          exp: "ELSE bertugas memberikan instruksi cadangan jika syarat IF tidak terpenuhi."
+        },
+        {
+          q: "Contoh gabungan sensor dan logika digital pada kehidupan sehari-hari adalah...",
+          options: ["Kran air otomatis, AC otomatis, dan lampu jalan otomatis", "Batu kali", "Pensil kayu", "Buku tulis"],
+          ans: 0,
+          exp: "Semua teknologi otomatis pintar memanfaatkan gabungan sensor dan alur logika."
+        }
+      ],
+      sedang: [
+        {
+          q: "Pengatur AC pintar diset: IF (Suhu > 30°C) THEN Nyalakan Pendingin. Jika suhu ruangan 33°C, apa reaksi sistem?",
+          options: ["Pendingin AC menyala", "Pendingin AC mati", "AC mengeluarkan air hangat", "AC rusak"],
+          ans: 0,
+          exp: "Suhu 33°C > 30°C bernilai TRUE, sehingga instruksi THEN (Nyalakan Pendingin) dijalankan."
+        },
+        {
+          q: "Sebuah kran otomatis diset dengan logika: IF (Jarak < 10cm) THEN Air Mengalir. Jika jarak tangan = 15cm, apa yang terjadi?",
+          options: ["Air mengalir deras", "Air tetap mati", "Air mengalir sebentar", "Kran rusak"],
+          ans: 1,
+          exp: "Karena 15cm > 10cm, syarat JIKA tidak terpenuhi, sehingga air tetap mati (FALSE)."
+        },
+        {
+          q: "Timbangan buah digital menggunakan jenis sensor apa untuk menghitung berat barang?",
+          options: ["Sensor Suhu", "Sensor Berat (Load Cell)", "Sensor Proximity Jarak", "Sensor Cahaya"],
+          ans: 1,
+          exp: "Timbangan memanfaatkan Sensor Berat (Load Cell) yang mengukur besarnya dorongan beban."
+        },
+        {
+          q: "Mengapa HP layar sentuh modern bisa mati layarnya saat ditempelkan ke telinga sewaktu menelepon?",
+          options: ["Karena ada Sensor Proximity di bagian atas HP", "Karena baterai habis", "Karena sinyal hilang", "Karena disentuh jari"],
+          ans: 0,
+          exp: "Sensor Proximity HP mendeteksi jarak telinga agar layar mati dan tidak tersentuh tidak sengaja."
+        },
+        {
+          q: "Lampu jalan otomatis diset: IF (Cahaya < 40%) THEN Menyala. Jika cuaca mendung tebal (Cahaya = 30%), lampu jalan akan...",
+          options: ["Mati", "Menyala", "Berkedip cepat", "Mengepulkan asap"],
+          ans: 1,
+          exp: "Nilai 30% kurang dari 40%, sehingga kondisi terpenuhi dan lampu jalan otomatis menyala."
+        },
+        {
+          q: "Apa fungsi dari perintah 'ELSE' dalam program komputer?",
+          options: ["Aksi alternatif jika syarat 'IF' tidak terpenuhi", "Memulai program", "Menghapus data", "Menghentikan komputer"],
+          ans: 0,
+          exp: "ELSE bertugas memberikan keputusan alternatif jika syarat IF bernilai salah (FALSE)."
+        },
+        {
+          q: "Layar HP dapat mendeteksi ketukan atau geseran jemarimu karena menggunakan...",
+          options: ["Sensor Sentuh (Touch Sensor)", "Sensor Suhu Ruangan", "Sensor Kecepatan Angin", "Sensor Kompas"],
+          ans: 0,
+          exp: "Touchscreen menggunakan sensor sentuh kapasitif yang peka terhadap arus kulit jari."
+        },
+        {
+          q: "Perhatikan aturan ini: IF (Ruangan Gelap) THEN Lampu Menyala ELSE Lampu Mati. Jika hari Siang Terang, hasil akhirnya adalah...",
+          options: ["Lampu Menyala", "Lampu Mati", "Lampu Berkedip", "Kipas Menyala"],
+          ans: 1,
+          exp: "Siang hari kondisi gelap adalah FALSE, jadi perintah ELSE (Lampu Mati) dijalankan."
+        },
+        {
+          q: "Penyebab utama lampu jalan otomatis mati saat pagi hari tiba adalah...",
+          options: ["Sensor LDR menerima cahaya matahari yang cukup", "Baterai lampu habis", "Ada orang menekan sakelar", "Lampu terlalu panas"],
+          ans: 0,
+          exp: "Cahaya matahari pagi membuat intensitas tinggi, sehingga sensor LDR mematikan lampu jalan."
+        },
+        {
+          q: "Mengapa logika digital membutuhkan aturan yang jelas dan pasti?",
+          options: ["Agar komputer tidak bingung dalam mengambil keputusan", "Agar komputer bisa makan", "Agar harga komputer mahal", "Agar komputer berwarna cerah"],
+          ans: 0,
+          exp: "Komputer membutuhkan alur instruksi yang pasti untuk menjalankan fungsi otomatisasi."
+        },
+        {
+          q: "Kipas angin otomatis diset: IF (Suhu > 28°C) THEN Kipas Cepat ELSE Kipas Pelan. Jika suhu 25°C, bagaimana putaran kipas?",
+          options: ["Kipas Pelan", "Kipas Cepat", "Kipas Berhenti", "Kipas Berasap"],
+          ans: 0,
+          exp: "Suhu 25°C tidak lebih besar dari 28°C (FALSE), jadi instruksi ELSE (Kipas Pelan) dijalankan."
+        },
+        {
+          q: "Saat kamu berdiri di atas timbangan badan digital, sensor mekanis berat (Load Cell) akan mengubah desakan beban menjadi...",
+          options: ["Angka berat badan di layar", "Cahaya terang", "Suara musik", "Hembusan angin"],
+          ans: 0,
+          exp: "Desakan berat dikonversi oleh sensor mekanis menjadi data numerik berat badan."
+        },
+        {
+          q: "Bel pintu rumah menyala saat tombol ditekan. Reaksi 'Bel Berbunyi' bertindak sebagai...",
+          options: ["Output (Hasil)", "Input (Sensor)", "Proses Logika", "Baterai"],
+          ans: 0,
+          exp: "Bel berbunyi adalah Output/Reaksi setelah tombol (Input) ditekan."
+        },
+        {
+          q: "Jika sensor suhu di dalam Rice Cooker mendeteksi panas sudah mencapai batas matang, maka mesin beralih ke mode...",
+          options: ["Menghangatkan (Warm)", "Meningkatkan api", "Mematikan listrik rumah", "Menyiram air"],
+          ans: 0,
+          exp: "Rice cooker otomatis berpindah dari mode Memasak (Cook) ke Menghangatkan (Warm)."
+        },
+        {
+          q: "Apa yang terjadi jika sensor proximity pada kran air mengalami kerusakan tertutup kotoran?",
+          options: ["Kran bisa terus menyala atau tidak mau menyala sama sekali", "Air kran berubah jadi es", "Kran mengeluarkan bunyi", "Tidak berpengaruh sama sekali"],
+          ans: 0,
+          exp: "Kotoran yang menutupi sensor bisa memberikan data salah (false input) ke komputer."
+        }
+      ],
+      sulit: [
+        {
+          q: "Analisis sistem alarm kebakaran: IF (Suhu > 50°C) OR (Asap Detected == TRUE) THEN Bunyikan Sirene. Jika Suhu 60°C tetapi Tidak Ada Asap, sirene akan...",
+          options: ["Tetap Berbunyi", "Diam Sahaja", "Rusak", "Mengeluarkan Air"],
+          ans: 0,
+          exp: "Aturan OR (Atau) hanya memerlukan salah satu syarat terpenuhi. Karena Suhu 60°C > 50°C (TRUE), sirene aktif."
+        },
+        {
+          q: "Analisis sistem smart-home: IF (Sensor Jarak < 5cm) AND (Sensor Cahaya < 20%) THEN Nyalakan Lampu Senter. Kapan senter akan menyala?",
+          options: [
+            "Hanya saat benda sangat dekat DAN kondisi sangat gelap",
+            "Saat siang hari yang terang",
+            "Saat benda jauh",
+            "Setiap saat tanpa henti"
+          ],
+          ans: 0,
+          exp: "Logika AND mewajibkan KEDUA syarat (jarak dekat DAN kondisi gelap) terpenuhi bersamaan."
+        },
+        {
+          q: "Sebuah sistem pintu pintar diset: IF (Ada Orang) THEN Buka Pintu ELSE Tutup Pintu. Terjadi kesalahan di mana pintu terus terbuka saat tidak ada orang. Kemungkinan penyebabnya adalah...",
+          options: [
+            "Sensor Proximity rusak dan selalu mengirim sinyal 'Ada Orang'",
+            "Lampu padam",
+            "Logika ELSE salah ketik",
+            "Pintu terlalu berat"
+          ],
+          ans: 0,
+          exp: "Jika sensor rusak dan terus mendeteksi objek (FALSE positive), maka syarat IF akan selalu terpenuhi."
+        },
+        {
+          q: "Bagaimana alur kerja lengkap dari sistem bel rumah berbasis sensor mekanis?",
+          options: [
+            "Input Tekanan Tombol -> Pemrosesan Logika -> Output Bel Berbunyi",
+            "Output Bel -> Input Tekanan -> Otak Komputer",
+            "Pemrosesan Logika -> Input Tekanan -> Output Bel",
+            "Tidak ada alur kerja"
+          ],
+          ans: 0,
+          exp: "Urutan sistem komputer selalu diawali Input (Sensor Tekan) -> Process (Logika) -> Output (Bel Berbunyi)."
+        },
+        {
+          q: "Jika sebuah LDR memberikan nilai input 80 (Terang) pada skala 0-100, logika manakah yang menghasilkan output TRUE?",
+          options: ["IF (Cahaya > 50)", "IF (Cahaya < 50)", "IF (Cahaya == 10)", "IF (Cahaya < 0)"],
+          ans: 0,
+          exp: "Nilai 80 lebih besar dari 50, sehingga aturan JIKA (Cahaya > 50) bernilai TRUE."
+        },
+        {
+          q: "Perbedaan utama antara input analog dari sensor dan keputusan logika digital output adalah...",
+          options: [
+            "Sensor memberikan data bervariasi, logika digital menghasilkan aksi Ya/Tidak (1/0)",
+            "Sensor selalu bernilai salah",
+            "Logika digital tidak butuh listrik",
+            "Semua jawaban salah"
+          ],
+          ans: 0,
+          exp: "Sensor mengukur data nyata (jarak/cahaya/suhu/berat), lalu logika mengkonversinya menjadi keputusan digital."
+        },
+        {
+          q: "Sistem alarm mobil: IF (Tekanan Berat di Jok Terdeteksi) AND (Sabuk Pengaman Unbuckled) THEN Peringatan Bunyi. Fungsi sensor tekanan berat di jok adalah...",
+          options: [
+            "Sensor Mekanis (Load Cell) untuk mengetahui ada penumpang duduk",
+            "Untuk mengukur suhu badan penumpang",
+            "Untuk menyalakan musik",
+            "Untuk membuka jendela"
+          ],
+          ans: 0,
+          exp: "Sensor mekanis tekanan berat pada jok mobil memastikan ada orang duduk sebelum alarm pengaman berbunyi."
+        },
+        {
+          q: "Apa yang dimaksud dengan kondisi 'FALSE' dalam evaluasi logika IF?",
+          options: [
+            "Syarat yang diuji tidak terpenuhi atau bernilai salah",
+            "Program berjalan cepat",
+            "Komputer mati mendadak",
+            "Sensor meledak"
+          ],
+          ans: 0,
+          exp: "FALSE berarti kondisi syarat JIKA tidak sesuai dengan kenyataan data sensor."
+        },
+        {
+          q: "Sebuah kipas angin otomatis: IF (Suhu > 30°C) THEN Kipas Cepat ELSE Kipas Pelan. Jika suhu ruangan 28°C, pilihan keputusan komputer adalah...",
+          options: ["Kipas Pelan", "Kipas Cepat", "Kipas Mati Total", "Kipas Berasap"],
+          ans: 0,
+          exp: "Suhu 28°C tidak lebih besar dari 30°C (FALSE), jadi instruksi ELSE (Kipas Pelan) dijalankan."
+        },
+        {
+          q: "Di bawah ini yang merupakan keunggulan utama sistem otomatisasi berbasis sensor dibanding manual adalah...",
+          options: [
+            "Respon cepat, hemat energi, dan bekerja tanpa kelelahan manusia",
+            "Selalu butuh biaya mahal tanpa manfaat",
+            "Tidak butuh aliran listrik",
+            "Sering membuat bingung pengguna"
+          ],
+          ans: 0,
+          exp: "Sistem otomatisasi sensor meningkatkan efisiensi, keamanan, dan kepraktisan hidup."
+        },
+        {
+          q: "Suatu sistem pengatur kelembaban: IF (Suhu > 32°C) AND (Kelembaban < 40%) THEN Menyemprot Air. Jika Suhu 35°C dan Kelembaban 50%, apa aksi sistem?",
+          options: ["Tidak Menyemprot Air", "Menyemprot Air Deras", "Alarm Berbunyi", "Kipas Nyala"],
+          ans: 0,
+          exp: "Logika AND butuh kedua syarat TRUE. Karena kelembaban 50% tidak < 40% (FALSE), maka air tidak disemprotkan."
+        },
+        {
+          q: "Bagaimana alur komunikasi dari layar sentuh HP (Touch Sensor) hingga aplikasi terbuka?",
+          options: [
+            "Sentuhan Jari (Input) -> Deteksi Sinyal Sentuh -> Komputer Buka Aplikasi (Output)",
+            "Komputer Buka Aplikasi -> Sentuhan Jari -> Baterai Habis",
+            "Sentuhan Jari -> Kipas Angin Nyala",
+            "Tidak ada alur"
+          ],
+          ans: 0,
+          exp: "Sentuhan jari mengirimkan perubahan arus mikro (Input) yang diproses sistem untuk membuka aplikasi (Output)."
+        },
+        {
+          q: "Lampu jalan pintar diset: IF (Cahaya < 30%) THEN Lampu 100% Terang ELSE Lampu 20% Redup. Jika waktu sore hari (Cahaya = 50%), kondisi lampu adalah...",
+          options: ["Lampu 20% Redup", "Lampu 100% Terang", "Lampu Padam Total", "Lampu Berkedip Merah"],
+          ans: 0,
+          exp: "Syarat Cahaya < 30% bernilai FALSE (50%), maka perintah ELSE (Lampu 20% Redup) dieksekusi."
+        },
+        {
+          q: "Mengapa sensor berat (Load Cell) pada timbangan digital butuh proses kalibrasi (pengesetan nol)?",
+          options: [
+            "Agar saat piringan kosong, nilai awal input terdeteksi tepat 0 kg",
+            "Agar timbangan bisa berubah warna",
+            "Agar timbangan berbunyi lagu",
+            "Tidak butuh kalibrasi"
+          ],
+          ans: 0,
+          exp: "Pengesetan nol memastikan desakan piringan kosong tidak dihitung sebagai berat barang."
+        },
+        {
+          q: "Jika kamu merancang robot pemadam kebakaran otomatis, urutan sensor yang paling tepat dipasang adalah...",
+          options: [
+            "Sensor Suhu & Asap (Input) -> Otak Komputer (Logika) -> Pompa Air (Output)",
+            "Pompa Air -> Sensor Suhu -> Baterai",
+            "Sensor Jarak -> Lampu Jalan -> Bel",
+            "Kran Otomatis -> Sensor Berat -> HP"
+          ],
+          ans: 0,
+          exp: "Robot pemadam membutuhkan sensor suhu/asap untuk mendeteksi api, logika untuk memproses, dan pompa air sebagai aksi pemadaman."
+        }
+      ]
+    };
+
+    let currentLevel = 'mudah';
+    let currentQIdx = 0;
+    let currentScore = 0;
+    let quizActive = false;
+
+    function startKuis(level) {
+      playSoundEffect('click');
+      const nameInput = document.getElementById('quizUserName').value.trim();
+      if (!nameInput) {
+        alert("Silakan masukkan nama lengkapmu terlebih dahulu untuk cetak sertifikat!");
+        return;
+      }
+
+      currentLevel = level;
+      currentQIdx = 0;
+      currentScore = 0;
+      quizActive = true;
+
+      document.getElementById('kuis-start-box').classList.add('hidden');
+      document.getElementById('kuis-result-box').classList.add('hidden');
+      document.getElementById('kuis-play-box').classList.remove('hidden');
+      document.getElementById('btnExitKuis').classList.remove('hidden');
+
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const qData = quizData[currentLevel][currentQIdx];
+      document.getElementById('kuisProgressText').innerText = `Level ${currentLevel.toUpperCase()} • Soal ${currentQIdx + 1} / 15`;
+      document.getElementById('kuisLiveScore').innerText = `Skor: ${currentScore}`;
+      document.getElementById('kuisQuestionText').innerText = `${currentQIdx + 1}. ${qData.q}`;
+
+      const optionsGrid = document.getElementById('kuisOptionsGrid');
+      optionsGrid.innerHTML = '';
+
+      document.getElementById('kuisFeedbackBox').classList.add('hidden');
+
+      qData.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = "btn-bounce w-full text-left p-4 rounded-2xl border-2 border-slate-900 bg-slate-50 hover:bg-purple-50 font-semibold text-sm md:text-base flex items-center space-x-3";
+        btn.innerHTML = `<span class="w-8 h-8 rounded-xl bg-purple-200 text-purple-900 font-bold flex items-center justify-center">${String.fromCharCode(65 + idx)}</span><span>${opt}</span>`;
+        btn.onclick = () => checkQuizAnswer(idx, btn);
+        optionsGrid.appendChild(btn);
+      });
+    }
+
+    function checkQuizAnswer(selectedIdx, btnEl) {
+      const qData = quizData[currentLevel][currentQIdx];
+      const allBtns = document.getElementById('kuisOptionsGrid').children;
+
+      for (let btn of allBtns) {
+        btn.disabled = true;
+      }
+
+      const fbBox = document.getElementById('kuisFeedbackBox');
+      const fbTitle = document.getElementById('kuisFeedbackTitle');
+      const fbDesc = document.getElementById('kuisFeedbackDesc');
+
+      fbBox.classList.remove('hidden');
+
+      if (selectedIdx === qData.ans) {
+        playSoundEffect('correct');
+        currentScore += 10;
+        btnEl.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-900 bg-emerald-200 font-bold text-sm md:text-base flex items-center space-x-3";
+        fbBox.className = "p-4 rounded-2xl border-2 bg-emerald-50 border-emerald-300 text-emerald-900 space-y-2";
+        fbTitle.innerText = "🎉 JAWABAN BENAR!";
+      } else {
+        playSoundEffect('wrong');
+        btnEl.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-900 bg-red-200 font-bold text-sm md:text-base flex items-center space-x-3";
+        allBtns[qData.ans].className = "w-full text-left p-4 rounded-2xl border-2 border-slate-900 bg-emerald-100 font-bold text-sm md:text-base flex items-center space-x-3";
+        fbBox.className = "p-4 rounded-2xl border-2 bg-red-50 border-red-300 text-red-900 space-y-2";
+        fbTitle.innerText = "❌ JAWABAN KURANG TEPAT";
+      }
+
+      fbDesc.innerText = qData.exp;
+      document.getElementById('kuisLiveScore').innerText = `Skor: ${currentScore}`;
+    }
+
+    function nextQuestion() {
+      playSoundEffect('click');
+      currentQIdx++;
+      if (currentQIdx < 15) {
+        renderQuestion();
+      } else {
+        finishKuis();
+      }
+    }
+
+    function finishKuis() {
+      playSoundEffect('win');
+      confetti({
+        particleCount: 120,
+        spread: 80,
+        origin: { y: 0.6 }
+      });
+
+      document.getElementById('kuis-play-box').classList.add('hidden');
+      document.getElementById('kuis-result-box').classList.remove('hidden');
+
+      const name = document.getElementById('quizUserName').value.trim() || "Siswa Hebat";
+      document.getElementById('certName').innerText = name;
+      document.getElementById('certScore').innerText = currentScore;
+
+      const mot = document.getElementById('certMotivation');
+      if (currentScore >= 80) {
+        mot.innerText = "Luar biasa! Kamu adalah calon ahli komputer dan logika digital masa depan!";
+      } else if (currentScore >= 60) {
+        mot.innerText = "Kerja bagus! Pemahamanmu sudah baik, ayo tingkatkan lagi!";
+      } else {
+        mot.innerText = "Tetap semangat! Pelajari kembali materi simulasi dan coba lagi ya!";
+      }
+    }
+
+    function resetKuisToLevelSelect() {
+      playSoundEffect('click');
+      document.getElementById('kuis-start-box').classList.remove('hidden');
+      document.getElementById('kuis-play-box').classList.add('hidden');
+      document.getElementById('kuis-result-box').classList.add('hidden');
+      document.getElementById('btnExitKuis').classList.add('hidden');
+    }
+
+
+    /* ==========================================================================
+       7. MINI GAME MATCHING LOGIC (CLICK TO PAIR - 6 PAIRS)
+       ========================================================================== */
+    let selectedLeft = null;
+    let selectedRight = null;
+    let completedPairs = 0;
+
+    function selectGameItem(side, id) {
+      playSoundEffect('click');
+      
+      if (side === 'left') {
+        document.querySelectorAll('.game-item-left').forEach(el => el.classList.remove('ring-4', 'ring-orange-400', 'bg-orange-100'));
+        selectedLeft = id;
+        document.getElementById('game-left-' + id).classList.add('ring-4', 'ring-orange-400', 'bg-orange-100');
+      } else if (side === 'right') {
+        document.querySelectorAll('.game-item-right').forEach(el => el.classList.remove('ring-4', 'ring-orange-400', 'bg-orange-100'));
+        selectedRight = id;
+        document.getElementById('game-right-' + id).classList.add('ring-4', 'ring-orange-400', 'bg-orange-100');
+      }
+
+      if (selectedLeft !== null && selectedRight !== null) {
+        if (selectedLeft === selectedRight) {
+          // CORRECT MATCH
+          playSoundEffect('correct');
+          document.getElementById('gameStatusText').innerText = "🎉 COCOK! Pasangan kamu benar!";
+          
+          document.getElementById('game-left-' + selectedLeft).className = "p-4 bg-emerald-100 rounded-2xl border-4 border-emerald-500 font-bold text-sm md:text-base flex items-center space-x-3 pointer-events-none";
+          document.getElementById('game-right-' + selectedRight).className = "p-4 bg-emerald-100 rounded-2xl border-4 border-emerald-500 font-bold text-sm md:text-base flex items-center space-x-3 pointer-events-none";
+
+          completedPairs++;
+          selectedLeft = null;
+          selectedRight = null;
+
+          if (completedPairs === 6) {
+            setTimeout(() => {
+              playSoundEffect('win');
+              confetti({ particleCount: 120, spread: 80 });
+              document.getElementById('gameStatusText').innerText = "🏆 LUAR BIASA! Kamu berhasil mencocokkan keenam sensor & perangkat!";
+            }, 300);
+          }
+        } else {
+          // WRONG MATCH
+          playSoundEffect('wrong');
+          document.getElementById('gameStatusText').innerText = "❌ Pasangan kurang tepat, coba lagi!";
+          setTimeout(() => {
+            document.querySelectorAll('.game-item-left, .game-item-right').forEach(el => el.classList.remove('ring-4', 'ring-orange-400', 'bg-orange-100'));
+            selectedLeft = null;
+            selectedRight = null;
+          }, 800);
+        }
+      }
+    }
+
+    function resetMiniGame() {
+      playSoundEffect('click');
+      selectedLeft = null;
+      selectedRight = null;
+      completedPairs = 0;
+      document.getElementById('gameStatusText').innerText = "Pilih satu item kiri lalu pilih item kanan!";
+
+      for (let i = 1; i <= 6; i++) {
+        const l = document.getElementById('game-left-' + i);
+        const r = document.getElementById('game-right-' + i);
+        if (l) l.className = "game-item-left p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3";
+        if (r) r.className = "game-item-right p-4 bg-slate-50 hover:bg-orange-50 rounded-2xl border-4 border-slate-300 cursor-pointer transition font-bold text-sm md:text-base flex items-center space-x-3";
+      }
+    }
+
+
+    /* ==========================================================================
+       8. PAPAN REFLEKSI LOGIC (STICKY NOTES)
+       ========================================================================== */
+    function addStickyNote() {
+      const name = document.getElementById('refName').value.trim();
+      const mood = document.getElementById('refMood').value;
+      const msg = document.getElementById('refMessage').value.trim();
+
+      if (!name || !msg) {
+        alert("Silakan isi Nama dan Pesan Refleksimu terlebih dahulu!");
+        return;
+      }
+
+      playSoundEffect('correct');
+
+      const colors = ['bg-yellow-200 border-yellow-400', 'bg-pink-200 border-pink-400', 'bg-emerald-200 border-emerald-400', 'bg-cyan-200 border-cyan-400', 'bg-purple-200 border-purple-400'];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      const randomRot = (Math.random() * 6 - 3).toFixed(1);
+
+      const board = document.getElementById('stickyBoard');
+      const note = document.createElement('div');
+      note.className = `${randomColor} p-4 rounded-2xl border-2 border-slate-900 shadow transform transition hover:scale-105 relative space-y-2`;
+      note.style.transform = `rotate(${randomRot}deg)`;
+
+      note.innerHTML = `
+        <div class="flex justify-between items-center border-b border-slate-900/20 pb-1">
+          <span class="font-extrabold text-sm text-slate-900">${name}</span>
+          <span class="text-xs">${mood}</span>
+        </div>
+        <p class="text-xs text-slate-800 leading-snug">"${msg}"</p>
+      `;
+
+      board.prepend(note);
+
+      // Clear input
+      document.getElementById('refName').value = '';
+      document.getElementById('refMessage').value = '';
+
+      confetti({ particleCount: 40, spread: 50, origin: { y: 0.8 } });
+    }
+
+
+    /* ==========================================================================
+       9. INITIALIZATION ON WINDOW LOAD
+       ========================================================================== */
+    window.onload = function() {
+      updateSimulasi1();
+      updateSimulasiLdr();
+      updateSimulasiSuhu();
+      updateSimulasiBerat();
+    };
+  </script>
+</body>
+</html>
